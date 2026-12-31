@@ -5,10 +5,11 @@ import markdown
 
 site = Path('_site')
 site.mkdir(exist_ok=True)
-for name in ('kicad-design', 'kicad-review', 'jlcpcb-order'):
+skills = ('kicad-design', 'kicad-review', 'jlcpcb-order')
+for name in skills:
     skill = Path('skills') / name
     files = [skill / 'SKILL.md', *sorted(skill.glob('references/*.md'))]
-    scripts = [skill / 'scripts/jlc_lookup.py'] if name == 'jlcpcb-order' else []
+    scripts = sorted(skill.glob('scripts/*.py')) + sorted(skill.glob('scripts/*.json'))
     with ZipFile(site / f'{name}.zip', 'w', ZIP_DEFLATED) as z:
         for f in files + scripts:
             z.write(f, f.relative_to(skill.parent))
@@ -16,6 +17,14 @@ for name in ('kicad-design', 'kicad-review', 'jlcpcb-order'):
     for f in files:
         text += f'\n## {f.relative_to(skill)}\n\n{f.read_text(encoding="utf8")}\n'
     (site / f'{name}.txt').write_text(text, encoding='utf8')
+
+with ZipFile(site / 'kicad-starter.zip', 'w', ZIP_DEFLATED) as starter:
+    starter.write('README.md', 'my-pcb/README.md')
+    for name in skills:
+        with ZipFile(site / f'{name}.zip') as package:
+            for entry in package.namelist():
+                for parent in ('.claude', '.agents'):
+                    starter.writestr(f'my-pcb/{parent}/skills/{entry}', package.read(entry))
 
 for image in ('led-top.png', 'led-angle.png'):
     (site / image).write_bytes((Path('docs') / image).read_bytes())

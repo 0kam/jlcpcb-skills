@@ -2,9 +2,15 @@
 
 **[English guide](https://0kam.github.io/jlcpcb-skills/) · [日本語ガイド](https://0kam.github.io/jlcpcb-skills/ja.html)**
 
-Build a small LED board with KiCad, Claude or ChatGPT. Follow the guide from your first design prompt to a five-board JLCPCB quote. The guide includes a chat-only route and local setup for Claude Code and Codex.
+**[Download the local starter / 自動操作スターター](https://0kam.github.io/jlcpcb-skills/kicad-starter.zip)**
 
-KiCad の導入から、作りたいものの伝え方、設計の確認、製造データの出力、見積もりまでを LED 基板で試せます。普段のチャットだけでも始められます。
+Unzip and open the folder containing this README in **Claude Code or Codex**.
+Install KiCad 10 with libraries and Python 3.10+. Ask the agent to run
+`kicad-design` doctor and demo in a new folder. No pip packages required.
+The starter includes project skills for both tools. Plain chat can help plan
+but cannot run this local workflow on its own.
+
+**Claude Code または Codex** で設計から検査まで試せます。KiCad 10（ライブラリ込み）と Python 3.10 以上を用意し、展開した README のあるフォルダで「kicad-design の doctor と LED デモを実行して」と依頼してください。通常のチャットは相談用です。
 
 | Stage / 段階 | Skill ZIP | Chat attachment / 添付用 |
 |---|---|---|
@@ -12,9 +18,28 @@ KiCad の導入から、作りたいものの伝え方、設計の確認、製�
 | Review / 検査・寸法・極性 | [kicad-review](https://0kam.github.io/jlcpcb-skills/kicad-review.zip) | [TXT](https://0kam.github.io/jlcpcb-skills/kicad-review.txt) |
 | Order / 製造・発注 | [jlcpcb-order](https://0kam.github.io/jlcpcb-skills/jlcpcb-order.zip) | [TXT](https://0kam.github.io/jlcpcb-skills/jlcpcb-order.txt) |
 
-Extract the selected folder into your project’s `.claude/skills/` or `.agents/skills/`. Start with `/kicad-design` in Claude Code or `$kicad-design` in Codex. In chat, attach the corresponding TXT and describe your idea.
+For individual downloads, extract the selected folder into your project’s `.claude/skills/` or `.agents/skills/`. Start with `/kicad-design` in Claude Code or `$kicad-design` in Codex. In chat, attach the corresponding TXT and describe your idea.
 
 まず設計相談から始め、図面ができたら検査、製造データを用意したら発注のスキルを使います。各スキルは単独でも使えます。
+
+## KiCad 10 automation / 自動操作
+
+Run from the starter folder. For Claude Code replace `.agents` with `.claude`.
+In the source checkout use `skills/kicad-design/scripts/kicad.py`.
+
+```sh
+python3 -B .agents/skills/kicad-design/scripts/kicad.py doctor
+python3 -B .agents/skills/kicad-design/scripts/kicad.py demo --out led-v1
+python3 -B .agents/skills/kicad-design/scripts/kicad.py build plan.json --out revision-2 --fab
+python3 -B .agents/skills/kicad-design/scripts/kicad.py review copy/name.kicad_pcb --out review-1
+```
+
+The agent specifies part locations and routes in JSON. The generator supports
+up to 16 simple parts on rectangular two-layer boards. No autorouter.
+See the design skill's `references/automation.md` for constraints.
+Inspect all outputs before use. The LED demo is untested in hardware.
+
+AI が配置と配線経路を指定し、スクリプトが KiCad ファイルを作成します。矩形2層、最大16部品の小規模な設計向けです。汎用自動配線や発注は行いません。LED デモは実機未検証です。
 
 ## jlcpcb-order
 
@@ -44,6 +69,8 @@ order into a review it never came out of, panel tab remnants that kept a board o
 スキルは製造・発注の確認用です。ログイン、カート保存、注文、支払い、製造承認はご自身で操作してください。
 
 ## Build the guide
+
+With KiCad installed, run `python3 tests/test_kicad.py -v` for integration checks.
 
 Install Python 3 and `Markdown==3.8.2`, then run `python3 docs/build.py` from the repository root.
 Serve the generated files with `python3 -m http.server --directory _site`. GitHub Actions rebuilds both guides and downloads on pushes to main.

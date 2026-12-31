@@ -1,0 +1,16 @@
+{
+  "size": [30, 20],
+  "parts": {
+    "J1": {"symbol":"Connector_Generic:Conn_01x02", "footprint":"Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical", "value":"Battery", "at":[3,9], "pins":{"1":"BAT","2":"RETURN"}},
+    "SW1":{"symbol":"Switch:SW_Push", "footprint":"Button_Switch_THT:SW_PUSH_6mm", "value":"Push", "at":[9,5], "pins":{"1":"BAT","2":"SWITCHED"}},
+    "R1": {"symbol":"Device:R", "footprint":"Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal", "value":"330", "at":[12,16], "pins":{"1":"SWITCHED","2":"LED_A"}},
+    "D1": {"symbol":"Device:LED", "footprint":"LED_THT:LED_D5.0mm", "value":"Red LED", "at":[22,6], "pins":{"1":"RETURN","2":"LED_A"}}
+  },
+  "silk": [["J1",3,5.6],["+",5.6,9],["-",5.6,11.54],["D1",23.27,1.6],["K",22,10.3],["A",24.54,10.3],["SW1",12.25,2],["R1",15.81,13.4]],
+  "tracks": [
+    ["BAT","F.Cu",[3,9],[5,9],[9,5],[15.5,5]],
+    ["SWITCHED","F.Cu",[15.5,9.5],[9,9.5],[9,13],[12,16]],
+    ["LED_A","F.Cu",[19.62,16],[24.54,11.08],[24.54,6]],
+    ["RETURN","B.Cu",[3,11.54],[5,13.54],[16,13.54],[22,7.54],[22,6]]
+  ]
+}

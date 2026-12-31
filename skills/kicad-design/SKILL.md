@@ -2,8 +2,8 @@
 name: kicad-design
 description: >
   Guide a beginner from a device idea to a KiCad schematic and PCB layout.
-  Choose PCB vs PCBA, parts, footprints and enclosure fit. Teach KiCad interactively.
-  基板の構想相談、部品選定、寸法・配置、KiCad 操作、手はんだと工場実装の選択に使う。
+  Choose PCB vs PCBA, parts, footprints and enclosure fit. Run local KiCad 10 automation for project generation, routed layouts, ERC/DRC, 3D and Gerbers.
+  KiCad 自動操作、配線、基板の構想相談、部品選定、寸法・配置、KiCad 操作、手はんだと工場実装の選択に使う。
 ---
 
 # KiCad design coach
@@ -12,6 +12,18 @@ Reply in the user's language. Start at the requested stage. For a single KiCad
 question give the next action, expected screen and recovery if it differs.
 For a new project proceed interactively. Never imply that instructions or a
 picture constitute an edited or tested board.
+
+## Local execution in Claude Code or Codex
+
+For actual creation, checks, preview or export, use [Local automation](references/automation.md)
+and the bundled scripts relative to this SKILL.md. Run doctor first. If the user asks
+for the LED demo, run it immediately, without a design interview. For a custom
+board, translate agreed decisions into a plan including explicit track coordinates.
+Inspect actual outputs. Report unresolved checks and any command failures.
+Never silently substitute the LED example for another project. In chat without
+local execution, explain the limitation and help prepare requirements.
+
+## Custom projects
 
 1. **Understand the use.** Reflect the desired behavior in one sentence.
    Ask up to three unanswered questions that change the current decision,

@@ -1,56 +1,32 @@
-「電池で光る小さな基板がほしい」から、工場に渡すファイルを作り、見積もりを確認するまで。Claude か ChatGPT と、無料の基板設計ソフト KiCad を使います。初回は普段のチャットだけで相談を始められます。
+**Claude Code または Codex を使って、PC 上で KiCad を動かします。** 最初はボタンを押すと光る LED 基板を例に、回路図・配線済み基板・検査結果・3D 画像をまとめて作ります。
 
-<nav><a href="#start">使い方を選ぶ</a><a href="#setup">KiCad</a><a href="#design">設計を頼む</a><a href="#review">外観・検査</a><a href="#export">製造データ</a><a href="#quote">見積もり</a></nav>
+[kicad-starter.zip を保存](kicad-starter.zip){: .download download="kicad-starter.zip"}　[中身を確認](https://github.com/0kam/jlcpcb-skills/tree/main/skills)
 
-## 01　AI に手順を渡す {#start}
+<nav><a href="#setup">環境設定</a><a href="#start">デモ実行</a><a href="#design">自分の設計</a><a href="#review">外観・検査</a><a href="#export">製造データ</a><a href="#quote">見積もり</a></nav>
 
-**スキル**は AI が必要なときに読む手順書です。中の `SKILL.md` が入口です。初めてなら設計相談から始め、作業が進んだら次の手順書を渡します。
+## 01　PC に準備するもの {#setup}
 
-**設計相談・部品選び・KiCad 操作**<br>
-[kicad-design.zip](kicad-design.zip){: .download download="kicad-design.zip"}　[テキスト版](kicad-design.txt){: download="kicad-design.txt"}　[中身](https://github.com/0kam/jlcpcb-skills/tree/main/skills/kicad-design)
+1. [KiCad 10](https://www.kicad.org/download/) を OS に合わせてインストールします。シンボル（回路記号）、フットプリント（部品の取り付け形状）、3D モデルも入れます。初回起動時は標準のライブラリ設定を選びます。
+2. [Python 3.10 以上](https://www.python.org/downloads/) を用意します。ターミナルで `python3 --version`（Windows は PowerShell で `py -3 --version`）を実行し、バージョンを確認します。追加のパッケージは不要です。
+3. Claude を使う方は [Claude Code](https://code.claude.com/docs/en/quickstart)、ChatGPT を使う方は [Codex CLI](https://github.com/openai/codex#installing-and-running-codex-cli) の公式手順で、どちらか一つを同じ PC にインストールします。CLI は文字で操作するアプリです。利用できるアカウントが必要です。
+4. 上の ZIP を展開します。中の `README.md` が見えるフォルダが作業場所です。AI が読む手順書（スキル）と自動操作用プログラムは隠しフォルダ `.claude/skills` と `.agents/skills` に入っています。フォルダごと使ってください。
 
-**検査・寸法・3D 表示**<br>
-[kicad-review.zip](kicad-review.zip){: .download download="kicad-review.zip"}　[テキスト版](kicad-review.txt){: download="kicad-review.txt"}　[中身](https://github.com/0kam/jlcpcb-skills/tree/main/skills/kicad-review)
+> 普段の Web チャットだけでは手元の KiCad は動きません。自動操作では AI がローカルで設計ファイルを作り、KiCad 付属のコマンドを実行します。画面上でマウスが動くわけではありません。
 
-**製造データ・見積もり・発注**<br>
-[jlcpcb-order.zip](jlcpcb-order.zip){: .download download="jlcpcb-order.zip"}　[テキスト版](jlcpcb-order.txt){: download="jlcpcb-order.txt"}　[中身](https://github.com/0kam/jlcpcb-skills/tree/main/skills/jlcpcb-order)
+## 02　LED 基板を作ってみる {#start}
 
-以下は設計スキルの導入例です。発注や検査ではフォルダ名と呼び出し名を対応するスキル名に置き換えます。資料には英語と日本語があり、回答は会話の言語に合わせます。
+ターミナルで `cd` と半角スペースを入力し、作業フォルダをドラッグして Enter。次のどちらかを実行し、ログインします。作業場所と実行内容を確認して許可します。
 
-### A　いつものチャットで使う
-
-次のどれか一つで十分です。Git や Python のインストールは不要です。
-
-- **いちばん簡単**　テキスト版を会話に添付します。ブラウザで開いたら保存するか、全文を貼り付けます。新しい会話ではもう一度渡します。在庫は手動で確認します。
-- **[ChatGPT](https://help.openai.com/en/articles/20001066-skills-in-chatgpt)**　Plugins → Skills → Add → Upload from your computer で保存した ZIP を選びます。対応する組織プランや管理者設定により利用可否が異なります。項目がない、形式が通らない場合はテキスト版へ。
-- **[Claude](https://support.claude.com/en/articles/12512180-use-skills-in-claude)**　設定でコード実行とファイル作成を有効にし、Plugins → Add → Upload plugin から ZIP を登録します。旧画面では Customize → Skills → ＋ → Create skill → Upload a skill。登録後に有効化を確認します。
-
-### B　PC のファイルを AI と一緒に編集する
-
-Claude Code と Codex は、開いたフォルダのファイルを読み、許可した変更やコマンド実行ができるツールです。利用には対応アカウントが必要です。まず次節で作業フォルダを作り、バックアップを取ります。
-
-1. [Claude Code](https://code.claude.com/docs/en/quickstart) または [Codex](https://github.com/openai/codex#installing-and-running-codex-cli) の公式手順で、お使いの OS 用の CLI（文字で操作するアプリ）をインストールします。
-2. ZIP を展開し、`SKILL.md` が直接入った `kicad-design` フォルダを丸ごと、作業フォルダ内の次の場所へコピーします。途中のフォルダは作成します。Mac の Finder では ⌘⇧G で移動、⌘⇧. で隠しファイルを表示できます。
-    - [Claude Code](https://code.claude.com/docs/en/skills)　`.claude/skills/kicad-design/SKILL.md`
-    - [Codex](https://developers.openai.com/codex/skills/)　`.agents/skills/kicad-design/SKILL.md`
-3. ターミナル（Windows なら PowerShell）で `cd` と半角スペースの後に作業フォルダをドラッグして Enter。続けて `claude` または `codex` を実行し、各社のアカウントでログインします。自分の作業フォルダだけを信頼してください。
-4. 次の依頼の先頭に Claude Code なら `/kicad-design`、Codex なら `$kicad-design` を付けます。候補に出なければフォルダの二重入れ子を確認し、再起動します。
-
-**動作確認**　チャットでも同じ質問を試せます。
+- **Claude Code**　`claude` を起動し、次の依頼の先頭に `/kicad-design` を付けます。
+- **Codex**　`codex` を起動し、先頭に `$kicad-design` を付けます。
 
 ```
-kicad-design を使って、電池で光る小さな基板を作る相談に乗って。はんだごてはありません。まず何を決める？外部送信はしないで。
+kicad-design の doctor で環境を確認し、同梱の LED デモを led-v1 に生成して。検査結果と対象外の項目を説明し、回路図と3D画像の場所を教えて。外部送信や発注はしないで。
 ```
 
-電源や使い方の質問があり、工場実装も候補に挙がるか確認します。スキルの表示や参照先も確認してください。
+**何ができたら成功？**　`led-v1/board.kicad_pro` を KiCad で開きます。回路図と基板は編集可能です。`schematic.pdf` は回路図、`top.png`・`bottom.png`・`angle.png` は外観です。`summary.json` で4ネット、ERC・DRC・未配線・回路図不一致が各0件、計画との不一致が false か確認します。
 
-## 02　KiCad を用意する {#setup}
-
-1. [KiCad 公式ダウンロード](https://www.kicad.org/download/) で Windows、macOS、Linux から選び、安定版を入れます。Windows はインストーラー、Mac はディスクイメージ内の案内、Linux は配布元のパッケージ手順に従います。シンボル（回路記号）とフットプリント（基板上の取り付け形状）のライブラリも入れます。
-2. KiCad を起動し、初回のライブラリ設定では標準を選びます。ファイル → 新規プロジェクトで `led-demo` を専用フォルダに保存します。既存の設計はコピーした `.kicad_pro` を開きます。
-3. 回路図エディターで A キーを押して `Device:LED` を検索します。候補が出れば記号を使えます。空ならライブラリのインストールと設定を確認します。Esc で戻ります。
-
-すでに検査済みの基板があれば[製造データへ](#export)。チャットには PC のフォルダが自動で見えません。共有してよい図面や画面だけを添付します。
+**うまくいかないとき**　スキルが出なければ README と隠しフォルダのある場所で再起動します。KiCad が見つからない場合は `KICAD_CLI` に実行ファイルの絶対パスを指定します。ライブラリ不足は doctor に表示された項目を追加します。既存フォルダには上書きしないので、再試行は `led-v2` などを指定します。同じ PC では一度に一つずつ実行します。
 
 ## 03　作りたいものを伝える {#design}
 
@@ -73,8 +49,12 @@ kicad-design を使って相談に乗ってください。単3電池2本の外�
 電池の電圧範囲、LED の順方向電圧と目標電流、スイッチの端子の組、電池の極性を実物とデータシートで確認します。部品が決まったら次に進みます。
 
 ```
-合意した部品で KiCad の回路図と基板を作ります。まず回路図だけ。チャットなら置く記号・端子番号・配線を一手ずつ案内して。ローカルで編集できるなら作業コピーに作成し、変更ファイルと確認方法を教えて。各段階で私の確認を待って。
+kicad-design で合意した仕様を my-plan.json にまとめて。実際の部品ライブラリで端子と穴径を確認し、配置案を寸法付きで見せて。私の確認後に配線経路を決め、build で prototype-v1 に生成して検査して。対応できない条件は省略せず教えて。
 ```
+
+AI が部品の位置と配線経路を設計し、プログラムがその指示をファイルに変換します。対応範囲は矩形の2層基板、単純な単一ユニットの部品16個まで、表面配置・回転なし、配線幅0.3 mm です。汎用の自動配線、ビア、ベタ塗り、複雑な外形には対応していません。[設計データの書式と制約](https://github.com/0kam/jlcpcb-skills/blob/main/skills/kicad-design/references/automation.md)
+
+### KiCad で確認・手直しする場合
 
 1. **回路図**（`.kicad_sch`）で電池端子、スイッチ、電流制限抵抗、LED の接続と戻り線を確認します。部品番号を振り、現物の足の間隔と穴径に合うフットプリントを割り当て、電気的ルールチェック（ERC）を実行します。
 2. **基板**（`.kicad_pcb`）で「回路図から基板を更新」を実行。Edge.Cuts 層に閉じた外形を描き、スイッチの押しやすさと配線の出口を考えて配置し、接続をすべて配線します。LED と電池の極性を印刷層に書きます。
@@ -91,25 +71,35 @@ KiCad の基板エディターで「表示 → 3D ビューアー」を開きま
 
 **30 × 20 mm の配置例（表面）**　左の J1 は上が電池の＋、下が−。右の D1 は左が K（カソード）、右が A（アノード）という配置案です。SW1 は押しボタン、R1 は電流制限抵抗です。実際に使う型番の端子図と照合してください。
 
-> この図は KiCad で作った配線前の例です。ネット（端子間の接続情報）がないため、DRC では違反も未配線も 0 件でした。回路図と接続が一致しているかを別途確認する必要があります。製造には使えません。
+> 図は配線済みのデモです。330 Ω の抵抗と部品形状は例です。実物での点灯やケースへの収まりは未検証です。接続情報のない基板でも DRC が0件になり得るので、接続先とネット数も確認します。
+
+既存の設計はプロジェクト一式をコピーし、同じ名前の `.kicad_pro`、`.kicad_sch`、`.kicad_pcb` をそろえて、コピーした基板のパスを伝えます。検査には `review` を使います。
 
 ```
 kicad-review で設計を変更せず検査して。回路図との一致、ERC、DRC、未配線、除外した検査を報告して。3D 図に電源の＋−、LED の K/A、IC の1番ピンを根拠付きで示して。不明な向きは？にして。外形、穴位置、高さ、プラグを挿す余裕を希望寸法と比較して。画像を作れなければ必要な画面を教えて。
 ```
 
-チャットには ERC・DRC のレポート、回路図、表裏の画像、ケースの内寸を添えます。寸法は基板エディターで測り、原寸印刷は定規で縮尺を確かめます。
+ケースの内寸も伝えます。寸法は基板エディターで測り、原寸印刷は定規で縮尺を確かめます。
 
 ## 04　工場に渡すファイルを作る {#export}
 
+**自動出力**　設計指示ファイルが最新版の場合だけ、次のように依頼します。検査で警告・エラー・除外項目や接続の不一致を検出すると ZIP の作成を止めます。無効な検査ルールは別途確認してください。
+
+```
+kicad-design で my-plan.json を build --fab 相当で新しい fab-v1 に再生成し、board-fab.zip の中身を確認して。アップロードはしないで。
+```
+
+**KiCad で手直しした場合**　再生成には手直しが反映されません。保存した最新版を再検査して、以下の手順で出力します。
+
 1. 基板エディターのファイル → プロット（Plot）で、空の `fab` フォルダへガーバー形式で出力。全銅箔層、表裏のマスク、使用したシルク印刷層、外形 Edge.Cuts を含めます。
-2. 同じ画面からドリルファイルを生成（Excellon）。ガーバーと原点をそろえ、メッキ穴・非メッキ穴の出力を確認します。ガーバービューアーで重ね、穴とパッド、外形、文字を確認して、今回の出力だけを `led-fab.zip` にします。
+2. 同じ画面からドリルファイルを生成（Excellon）。ガーバーと原点をそろえ、メッキ穴・非メッキ穴の出力を確認します。ガーバービューアーで重ね、穴とパッド、外形、文字を確認して、今回の出力だけを `board-fab.zip` にします。
 3. **工場で部品を付けてもらう場合だけ**、回路図の部品表（BOM）と基板の部品配置ファイル（CPL）を別途 CSV で出力。BOM に部品番号・値・形状・発注用 C 番号、CPL に部品番号・中心 X/Y・面・角度をそろえます。手付け部品を両方から除き、[JLCPCB の書式](https://jlcpcb.com/help)に合わせます。
 
 ```
 jlcpcb-order で今回の製造データを読み取り専用で検査して。基板のみ5枚、2層、手はんだです。外形、穴、層の不足を確認し、根拠・未確認事項・直す点に分けて。外部送信は禁止。読めないファイルは必要な画面を指定して。
 ```
 
-> **ZIP の取り違えに注意。** JLCPCB に渡すのは led-fab.zip です。スキルの ZIP、設計フォルダ全体、注文書類は含めません。別の人にも同じ版を確認してもらい、変更したら再出力・再検査します。
+> **ZIP の取り違えに注意。** JLCPCB に渡すのは board-fab.zip です。スキルの ZIP、設計フォルダ全体、注文書類は含めません。別の人にも同じ版を確認してもらい、変更したら再出力・再検査します。
 
 ## 05　見積もりで止めて確認する {#quote}
 
@@ -123,3 +113,16 @@ jlcpcb-order で今回の製造データを読み取り専用で検査して。�
 見積もりだけならここで終了です。注文する場合は本人が住所・金額を確認して送信・支払いを行います。製造ファイルや配置の確認を求められたら、画面の期限内に再照合し、本人が承認します。メールの返信と Web 承認は別です。
 
 非公式ガイドです。画面や料金は変わります。注文番号や領収書は公開フォルダの外に保管してください。 [先頭へ](#top)
+
+## 個別ダウンロード
+
+スターターには3つとも含まれます。通常のチャットで相談だけする場合はテキスト版を添付できます。スクリプトは含まれません。
+
+**設計相談・部品選び・KiCad 操作**<br>
+[kicad-design.zip](kicad-design.zip){: .download download="kicad-design.zip"}　[テキスト版](kicad-design.txt){: download="kicad-design.txt"}　[中身](https://github.com/0kam/jlcpcb-skills/tree/main/skills/kicad-design)
+
+**検査・寸法・3D 表示**<br>
+[kicad-review.zip](kicad-review.zip){: .download download="kicad-review.zip"}　[テキスト版](kicad-review.txt){: download="kicad-review.txt"}　[中身](https://github.com/0kam/jlcpcb-skills/tree/main/skills/kicad-review)
+
+**製造データ・見積もり・発注**<br>
+[jlcpcb-order.zip](jlcpcb-order.zip){: .download download="jlcpcb-order.zip"}　[テキスト版](jlcpcb-order.txt){: download="jlcpcb-order.txt"}　[中身](https://github.com/0kam/jlcpcb-skills/tree/main/skills/jlcpcb-order)

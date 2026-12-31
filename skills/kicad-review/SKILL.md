@@ -13,6 +13,11 @@ For a preview alone, focus on the requested view and its limits. For a full
 review identify the exact revision, variant, assembly plan and intended limits.
 Ask for missing inputs only when needed. Keep usable partial findings.
 
+When the sibling kicad-design skill is installed and local report generation is
+requested, use its scripts/kicad.py review on a working copy as described in
+its references/automation.md. Otherwise use the standalone checks below.
+Skip writes when the user permits inspection only.
+
 1. **Inspect primary files.** Match .kicad_pro, schematic hierarchy, PCB,
    custom rules and libraries. With attachments only, ask for reports,
    front/back layout and relevant datasheet pages. State what cannot be seen.
