@@ -1,25 +1,32 @@
 ---
 name: jlcpcb-order
 description: >
-  JLCPCB への基板製造・実装（PCBA）の発注を、製造データの準備から見積もり、経費申請用の
-  見積書（PI）、注文の送信、支払い後の領収書、製造中の配置確認（Confirm Parts Placement）、
-  到着まで通して進める。Global Sourcing での部品の取り寄せも含む。ユーザーが「JLC」
-  「JLCPCB」「基板を発注」「PCBA」「実装つきで」「見積もり」「ガーバー」「BOM」「CPL」
-  「配置プレビュー」「PI」「領収書」「Global Sourcing」に言及したら、どの段階からでも使うこと。
-  回路や基板の設計そのものは対象外（製造データができている、またはできかけが前提）。
+  Prepare and review PCB fabrication or assembly (PCBA) orders for JLCPCB, from KiCad
+  Gerbers, drill files, BOM and CPL to quotes, placement checks, invoices and delivery.
+  JLCPCB の基板発注、実装、見積もり、配置確認、経費書類に使う。回路設計や一般の請求書は対象外。
 ---
 
 # JLCPCB 発注スキル
 
 2 つの試作プロジェクト（2026 年、それぞれ 7 種類の基板）で実際に通した流れと、踏んだ落とし穴を
 まとめたもの。各段階の細かい手順は `references/` にある。画面や料金は、書いた時点（2026 年 9〜12 月）の
-ものである。違っていたら、目の前の画面を信じて、このスキルを直す。
+もの。現在の画面・期限を優先する。
+
+## Start here / 最初に
+
+- Reply in the user's language. Use only the requested stage. If starting with an idea,
+  collect requirements and explain the KiCad design and verification steps first.
+  Do not invent design files, inspection results, stock or prices.
+- 基板のみならガーバーとドリルを確認し、実装関連（BOM、CPL、在庫、部品配置）は省く。
+  実装ありなら実装面・数量・手実装部品も確認。必要な資料だけを求める。
+- 添付しか読めない環境では、利用者が共有できるファイルや個人情報を隠した画面で案内する。
+  見えない箇所は未確認。参照先はこのスキルのフォルダ基準。テキスト版では同名の節を読む。
 
 ## 決まり（どの段階でも守る）
 
-- **ログイン、カートへの保存、注文の送信、Global Sourcing の購入、支払いはユーザーの指示か操作で行う。**
-  パスワードとカード情報は扱わない。見積もり・配置プレビュー・ファイルの上げ直しまでは、
-  ユーザーが許していれば確認なしで進める（プロジェクトのメモリを見る）。
+- ログイン、カート保存、注文送信、購入、支払い、製造・配置の承認はユーザー本人が操作する。
+  パスワードやカード情報を求めない。外部への送信（ファイル、部品検索、別モデルへの共有）は
+  対象と送信先の許可がある範囲のみ。ツールがなければ手順を示し、ユーザーの結果を待つ。
 - **支払いが立替で、所属先への経費申請がある場合**、支払いの単位ごとに、支払い前に業者発行の
   見積書の PDF、支払い後に領収書の PDF が要る。段取りは支払いの単位から逆算して組む
   （`references/expense-documents.md`）。
@@ -28,41 +35,38 @@ description: >
   返事待ちのまま期限切れで取り消される（実際に起きた）。
 - **配置の角度は部品ごとにプレビューで目で見る。** パッケージ名ごとの補正表は当てにならない
   （ある発注では 7 枚中 6 枚に誤り）。向きを確かめるまで「注文できる」と言わない。
-- **発注前に独立検査を通す。** 設計者（Claude）と別のモデルに、製造データそのものを
-  読ませる（`references/independent-review.md`）。検査のあとの変更は「未検査」と記録する。
-- JLCPCB へのファイルのアップロードは **Claude in Chrome**（`mcp__claude-in-chrome__file_upload`）
-  でしかできない。内蔵ブラウザはファイルを送れない。
+- **発注前に独立検査を通す。** 設計者とは別の人またはモデルに製造データを
+  読んでもらう（`references/independent-review.md`）。実施できない場合と検査後の変更は未検査と記録する。
 - JLCPCB からのメールへの返事は、下書きをユーザーに見せて許可を得てから送る。
-- 金額・注文番号・日付・ファイルの置き場所は、その都度プロジェクトの引き継ぎ文書
-  （例: `docs/handoff.md`）に書く。
+- 注文番号・金額・書類は本人指定の非公開の場所だけに保存する。公開リポジトリに含めない。
 
 ## 流れ
 
 | # | 段階 | 誰が | 詳しく |
 |---|---|---|---|
-| 1 | 製造データ（ガーバー zip、BOM、CPL）と在庫の確認 | Claude | 下の「1」 |
-| 2 | 独立検査 | Claude → 別モデル | `references/independent-review.md` |
-| 3 | 見積もり（基板ごとに Chrome のタブ 1 枚） | Claude | `references/quote-in-chrome.md` |
-| 4 | 配置プレビューで角度を直す | Claude | `references/placement-check.md` |
-| 5 | 支払いの分け方を決める | ユーザー（Claude が案） | 下の「5」 |
-| 6 | カートに保存 →「Review Before Payment」で送信 → PI | ユーザーの指示 → Claude | `references/quote-in-chrome.md` 末尾 |
-| 7 | 審査待ち（Gmail を見張る） | Claude | 下の「7」 |
+| 1 | 製造データ（ガーバー zip、BOM、CPL）と在庫の確認 | AI | 下の「1」 |
+| 2 | 独立検査 | 別の担当者またはモデル | `references/independent-review.md` |
+| 3 | 見積もり（基板ごとに ブラウザのタブ 1 枚） | AI | `references/quote-in-chrome.md` |
+| 4 | 配置プレビューで角度を直す | AI | `references/placement-check.md` |
+| 5 | 支払いの分け方を決める | ユーザー（AI が案） | 下の「5」 |
+| 6 | カートに保存 →「Review Before Payment」で送信 → PI | ユーザー | `references/quote-in-chrome.md` 末尾 |
+| 7 | 審査待ち（通知を確認） | AI | 下の「7」 |
 | 8 | 経費申請 → 決裁 → 支払い | ユーザー | `references/expense-documents.md` |
-| 9 | 領収書を取り、置き場所に移す | ユーザーが Download、Claude が整理 | `references/expense-documents.md` |
-| 10 | 製造ファイルと配置図の確認（72 時間以内） | Claude が照合、ユーザーが承認 | `references/placement-check.md` |
+| 9 | 領収書を取り、置き場所に移す | ユーザーが Download、AI が整理 | `references/expense-documents.md` |
+| 10 | 製造ファイルと配置図の確認（画面の期限内） | AI が照合、ユーザーが承認 | `references/placement-check.md` |
 | 11 | 到着、関税・消費税の支払い | ユーザー | 下の「11」 |
 
 ### 1. 製造データ
 
 - 形式: ガーバーとドリルの zip、BOM（`Comment, Designator, Footprint, LCSC Part #`）、
-  CPL（`Designator, Mid X, Mid Y, Layer, Rotation`）。手ではんだ付けする部品は BOM から外し、
+  CPL（`Designator, Mid X, Mid Y, Layer, Rotation`）。手ではんだ付けする部品は BOM と CPL から外し、
   別の一覧にしておく。
 - プロジェクトごとに用意しておくと楽な道具（このスキルには含まない）: KiCad から fab 一式を
   書き出すスクリプト（部品ごとの角度補正つき）、KiKit で面付けするスクリプト（部品番号に `_M1`
   などの接尾辞）、シルクが部品の下・パッド・基板外にかかっていないかの検査。
-- **在庫**: BOM の全行を `scripts/jlc_lookup.py C12345 ...` で引き、必要数（実装枚数 × 個数）と
-  損耗に足りるかを見る。在庫 0 の部品は互換品（ランドが同じもの）に替え、データシートの
-  推奨ランドと照らす。Basic / Preferred への置き換えは、効果が小さければ見送ってよい
+- **在庫**: Python 3 と通信が使えれば許可された品番を `python3 scripts/jlc_lookup.py C12345` で引き（不可・失敗時は公式部品検索で確認し、在庫ゼロとみなさない）、、必要数（実装枚数 × 個数）と
+  損耗に足りるかを見る。在庫 0 の部品は代替候補の電気特性・ピン配置を確認し、データシートの
+  推奨ランドと照らす。変更は本人の合意後に再検査する。Basic / Preferred への置き換えは、効果が小さければ見送ってよい
   （ある基板では $7.67 の差だった）。
 - **小さい基板は面付け**を考える。70 × 70 mm 未満は JLCPCB が勝手に Standard と枠に
   切り替えることがある。種類違いを 1 枚に並べると「Different Design」の料金になる。
@@ -96,7 +100,7 @@ description: >
 - 「Review Before Payment」で送ると File Review → 承認 →「Awaiting Payment」になる。
   部品は最大 7 日押さえられる（未払いの自動取り消しは 3 日という案内もある）。決裁と支払いを
   その中で済ませるよう、送信の時期をユーザーと合わせる。
-- Gmail（コネクタがあれば）で `jlcpcb newer_than:1d` を見張る。noreply@jlcpcb.com が通知、
+- 依頼とアクセス権があれば Gmail で `jlcpcb newer_than:1d` を検索する。なければ本人に通知を確認してもらう。noreply@jlcpcb.com が通知、
   support@ と担当者の個人アドレスが問い合わせ。
 - 「Advanced option review」になったら、問い合わせのメールにすぐ返す（通常は
   「通常工程でよい」）。面付けや「実装が難しい部品」の手動選択でも、備考なしで入ることがある。

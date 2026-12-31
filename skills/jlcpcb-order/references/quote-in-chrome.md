@@ -1,20 +1,13 @@
-# 見積もりと注文の送信（Claude in Chrome）
+# 見積もりと注文の送信
 
-## 道具
-
-- Chrome の拡張のツールは ToolSearch で 1 回にまとめて読み込む:
-  `select:mcp__claude-in-chrome__tabs_context_mcp,mcp__claude-in-chrome__navigate,mcp__claude-in-chrome__computer,mcp__claude-in-chrome__read_page,mcp__claude-in-chrome__tabs_create_mcp,mcp__claude-in-chrome__file_upload,mcp__claude-in-chrome__javascript_tool,mcp__claude-in-chrome__form_input,mcp__claude-in-chrome__find,mcp__claude-in-chrome__get_page_text,mcp__claude-in-chrome__read_network_requests`
-- 拡張がつながらない（`list_connected_browsers` が空）ときは、ユーザーに Chrome の Claude の
-  サイドパネルを開いてもらう。作業の途中で切れることもあるが、JLCPCB は途中の状態を
-  保存しているので、つなぎ直せば続きから進められる。
-- ログインが切れていたら、ユーザーにログインしてもらう（パスワードは扱わない）。
-- ボタンは `javascript_tool` で文字から探して押すと往復が減る（「ENIG」「0.8mm」
-  「LeadFree HASL」「Standard」「Top Side」、PCB Assembly のスイッチは `class*=switch`、
-  NEXT は `/^\s*next\s*$/i`）。
+利用者がブラウザで操作できるよう、各画面で入力値と確認項目を案内する。
+許可済みの範囲で利用可能なブラウザ機能（例: Claude in Chrome）も使える。
+ツール名・通信記録・JS は任意の例。画面の表示でも確認できる。
+基板のみなら手順 3 から実装をオフのまま製造条件と金額の確認へ進む。
 
 ## 手順（基板 1 枚につきタブ 1 枚）
 
-1. `https://cart.jlcpcb.com/quote` → ガーバーの zip を `file_upload` で上げる。
+1. `https://cart.jlcpcb.com/quote` → ガーバーの zip をアップロードする。
 2. **「Detected N layer board」が出るまで待つ。** 解析の前に条件を触ると、解析後に元へ戻る。
    解析は 30 秒以上かかることがあり、アップロード表示が 96% で止まって見える。通信の記録で
    `analysisGerber` が繰り返し呼ばれていれば解析中。
@@ -26,7 +19,7 @@
    クリックが「Assemble bottom side」に当たり、裏面実装になったことがある。
 6. NEXT → BOM と CPL を上げる。
 7. 部品表の画面: 選択が外れている行を調べる。
-   - 在庫切れ（shortfall）→ 互換品に替えて BOM を直す。
+   - 在庫切れ（shortfall）→ 代替候補を確認し、合意後に BOM を直して再検査する。
    - 「実装が難しい部品」→ 手で印を付ければ選べる（審査が増えることがある）。
    - 面付けで「multiple types of parts」→ 同じ部品なら手で印を付ける（数量 0 になっている）。
    - 「Standard Only」の表示 → Economic では実装できない。
@@ -35,9 +28,9 @@
 9. 「Confirm Parts Placement」を Yes にする。出るダイアログで「Do not confirm automatically」に
    印を付ける（工場の配置図を自分で確かめるため）。製造ファイルの確認（Confirm Production file）も
    Yes にしておくと、工場のガーバーと照合できる。
-10. Quote & Order の手前で金額を記録する。カートへの保存はユーザーの指示があってから。
+10. Quote & Order の手前で金額を記録する。カートへの保存はユーザー本人が操作。
 
-## カートから送信まで（ユーザーの指示があってから）
+## カートから送信まで（ユーザー本人が操作）
 
 - 「Product Description」の選択が要る。研究用の試作は
   「Reserch\Education\DIY\Entertainment / Development Board - HS Code 847330」を選んできた。

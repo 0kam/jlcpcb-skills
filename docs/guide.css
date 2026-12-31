@@ -1,0 +1,26 @@
+*{box-sizing:border-box}
+body{margin:0;color:#163332;background:#fafaf5;font:17px/1.8 system-ui,sans-serif;overflow-wrap:anywhere}
+header,main{max-width:810px;margin:auto;padding:0 5%}
+@media(min-width:900px){header,main{padding:0 36px}}
+header{display:flex;gap:1em;align-items:center;height:74px;font-size:.92em}
+header a:first-child{margin-right:auto;font:bold 1.05em monospace;color:#163332}
+header b{color:#087567}
+main{padding-block:3em 6em}
+a,small{color:#00685c;text-underline-offset:4px}
+small{font:bold .85em monospace;letter-spacing:.09em}
+h1,h2,h3{line-height:1.35;text-wrap:balance}
+h1{font-size:clamp(2rem,5vw,3.3rem);letter-spacing:-.045em;margin:.4em 0}
+h2{margin-top:2.3em;border-top:2px solid #aec4b9;padding-top:1.3em;scroll-margin-top:1em}
+h3{margin-top:1.7em}
+nav{display:flex;flex-wrap:wrap;gap:.5em 1.2em;font-weight:bold}
+pre,blockquote{margin:1.2em 0;padding:1.1em;border-radius:10px}
+blockquote{background:#f9efcd;border-left:4px solid #d99617}
+blockquote p{margin:0}
+pre{background:#103d38;color:white;white-space:pre-wrap;word-break:break-word;font:inherit}
+code{font: .94em/1.75 ui-monospace,monospace}
+button,.download{background:#b5f0c6;color:#113834;padding:.45em .9em;border-radius:6px;border:0;cursor:pointer;font-weight:bold}
+button{float:right;margin:0 0 .6em .7em}
+.download{display:inline-block}
+li{margin:.55em 0}
+ol,ul{padding-left:1.5em}
+@media(max-width:480px){header{font-size:.79em}body{font-size:16px}}
