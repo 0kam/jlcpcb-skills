@@ -27,16 +27,27 @@ In the source checkout use `skills/kicad-design/scripts/kicad.py`.
 python3 -B .agents/skills/kicad-design/scripts/kicad.py doctor
 python3 -B .agents/skills/kicad-design/scripts/kicad.py demo --out led-v1
 python3 -B .agents/skills/kicad-design/scripts/kicad.py bar --out bar-v1
+python3 -B .agents/skills/kicad-design/scripts/kicad.py sensor --out sensor-v1
 python3 -B .agents/skills/kicad-design/scripts/kicad.py build plan.json --out revision-2 --fab
 python3 -B .agents/skills/kicad-design/scripts/kicad.py review copy/name.kicad_pcb --out review-1
 ```
 
 The agent specifies part locations and routes in JSON. The generator supports
-rectangular two- and four-layer boards, rotated front-side parts, per-net widths and through vias. Sheet size scales with part count. No autorouter.
+rectangular two- and four-layer boards, standard SMD parts on both sides, rectangular copper pours, per-net widths and through vias. Sheet size scales with part count. No autorouter.
 See the design skill's `references/automation.md` for constraints.
 Inspect all outputs before use. The LED demo is untested in hardware.
 
-AI が配置と配線経路を指定し、スクリプトが KiCad ファイルを作成します。矩形2層・4層、表面部品の回転、ネット別配線幅、貫通ビアに対応し、部品数に応じて回路図用紙が広がります。汎用自動配線や発注は行いません。LED デモは実機未検証です。
+AI が配置と配線経路を指定し、スクリプトが KiCad ファイルを作成します。矩形2層・4層、両面の標準 SMD 部品、矩形ベタ、ネット別配線幅、貫通ビアに対応し、部品数に応じて回路図用紙が広がります。汎用自動配線や発注は行いません。LED デモは実機未検証です。
+
+### ATtiny202 temperature indicator / 温度表示基板
+
+[English walkthrough](https://0kam.github.io/jlcpcb-skills/#sensor) · [日本語の手順](https://0kam.github.io/jlcpcb-skills/ja.html#sensor)
+
+The sensor example generates a two-layer board with an NTC divider, UPDI,
+GPIO header, rear LED and GND pour. It includes AVR C source. Assembly and
+firmware flashing are separate steps. No hardware validation.
+
+「START.md に従って sensor を実行して」と依頼すると、回路図、配線済み基板、両面の画像、配置表と sensor.c が生成されます。実装・書き込み・温度校正は未実施です。
 
 ### Verification / 検証範囲
 

@@ -1,5 +1,6 @@
 """Integration checks against a full KiCad 10 installation."""
 
+import csv
 import json
 import subprocess
 import sys
@@ -85,6 +86,38 @@ class LocalWorkflow(unittest.TestCase):
                 data = z.read(f"board-In{i}_Cu.gbr")
                 self.assertIn(f"Copper,L{i + 1},Inr".encode(), data)
                 self.assertIn(b"D01*", data)
+
+    def test_sensor(self):
+        self.cli("sensor", "--out", "sensor", "--fab")
+        out = self.path / "sensor"
+        summary = json.loads((out / "summary.json").read_text())
+        self.assertEqual(summary["nets"], 9)
+        self.assertFalse(any(summary["counts"].values()))
+        self.assertEqual((out / "sensor.c").read_bytes(), (TOOLS / "sensor.c").read_bytes())
+        self.assertIn("(filled_polygon", (out / "board.kicad_pcb").read_text(encoding="utf8"))
+        with (out / "placement.csv").open(encoding="utf8", newline="") as f:
+            sides = {row["Ref"]: row["Side"] for row in csv.DictReader(f)}
+        self.assertEqual({r for r in sides if sides[r] == "bottom"}, {"D1", "R2"})
+        with ZipFile(out / "board-fab.zip") as z:
+            top = z.read("board-F_Cu.gbr").decode().splitlines()
+            bottom = z.read("board-B_Cu.gbr").decode().splitlines()
+            self.assertEqual(bottom[bottom.index("G36*") - 1], "%TO.N,/GND*%")
+            self.assertNotIn("%TO.P,D1,1*%", top)
+            for i, net in enumerate(["VCC", "SENSE", "LED", "PA1", "PA2", "UPDI", "PA3", "GND"], 1):
+                self.assertEqual(top[top.index(f"%TO.P,U1,{i}*%") + 1], f"%TO.N,/{net}*%")
+            cathode = bottom.index("%TO.P,D1,1*%")
+            self.assertEqual(
+                bottom[cathode + 1 : cathode + 3], ["%TO.N,/GND*%", "X10800000Y-22437500D03*"]
+            )
+
+    def test_missing_pour_blocks_export(self):
+        plan = json.loads((TOOLS / "sensor.json").read_text())
+        plan.pop("zones")
+        (self.path / "open.json").write_text(json.dumps(plan))
+        self.cli("build", "open.json", "--out", "open", "--fab", success=False)
+        summary = json.loads((self.path / "open/summary.json").read_text())
+        self.assertGreater(summary["counts"]["unconnected"], 0)
+        self.assertFalse((self.path / "open/board-fab.zip").exists())
 
     def test_unrouted(self):
         plan = json.loads((TOOLS / "led.json").read_text())

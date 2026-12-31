@@ -30,7 +30,10 @@ def blocks(text, key):
     depth = 0
     for m in re.finditer(r'"(?:[^"\\]|\\.)*"|\(|\)', text):
         if m[0] == "(":
-            if depth or text.startswith(key + " ", m.end()):
+            if depth or (
+                text.startswith(key, m.end())
+                and text[m.end() + len(key) : m.end() + len(key) + 1].isspace()
+            ):
                 if not depth:
                     start = m.start()
                 depth += 1
@@ -70,13 +73,17 @@ def sheet_layout(count):
 def schematic_part(ref, part, uid, root, body, index, cols):
     x, y = 50.8 + index % cols * 60.96, 50.8 + index // cols * 38.1
     fields, wires, pins = [], [], set()
+    # Keep titles clear of supply pins on the vertical axis of IC symbols.
+    field_x = x - 15.24 if ref.startswith("U") else x
     for key, value, dy in [
         ("Reference", ref, -15.24),
         ("Value", part["value"], -12.7),
         ("Footprint", part["footprint"], 0),
     ]:
         hidden = "(hide yes)" if not dy else ""
-        fields.append(f'(property "{key}" {q(value)} (at {xy(x, y + dy)} 0) {hidden} {FONT})')
+        fields.append(
+            f'(property "{key}" {q(value)} (at {xy(field_x, y + dy - (5.08 if ref.startswith("U") else 0))} 0) {hidden} {FONT})'
+        )
     for pin in blocks(body, "pin"):
         n = re.search(r'\(number "([^"]+)"', pin)[1]
         if n in pins:
@@ -100,6 +107,48 @@ def schematic_part(ref, part, uid, root, body, index, cols):
       {" ".join(wires)}'''
 
 
+def flip_smd(text):
+    """KiCad top-bottom flip around the footprint's local X axis before rotation."""
+    if "(attr smd" not in text or any(
+        t in text
+        for t in (
+            "(zone",
+            "(offset (xy",
+            " custom",
+            " trapezoid",
+            "(chamfer ",
+            "(justify",
+            "(drill ",
+            "(primitives",
+            "(rect_delta",
+        )
+    ):
+        raise ValueError("Back side requires a standard SMD footprint")
+    for model in blocks(text, "model"):
+        if any(
+            tuple(map(float, pos.split())) != expected
+            for pos, expected in zip(
+                re.findall(r"\(xyz ([^()]+)\)", model), [(0, 0, 0), (1, 1, 1), (0, 0, 0)], strict=True
+            )
+        ):
+            raise ValueError("Back side requires unmodified 3D model transforms")
+
+    def reflect(match):
+        key, x, y, angle = match.groups()
+        turn = "" if angle is None else f" {-float(angle):g}"
+        return f"({key} {x} {-float(y):.9f}{turn})"
+
+    text = re.sub(r"\((at|start|end|mid|center|xy) ([-.\d]+) ([-.\d]+)(?: ([-.\d]+))?\)", reflect, text)
+    text = re.sub(
+        r'"([FB])\.(Cu|Mask|Paste|SilkS|Fab|CrtYd|Adhes)"',
+        lambda m: ('"B.' if m[1] == "F" else '"F.') + m[2] + '"',
+        text,
+    )
+    for effect in dict.fromkeys(blocks(text, "effects")):
+        text = text.replace(effect, effect[:-1] + "(justify mirror))")
+    return text
+
+
 def footprint(folder, ref, part, uid):
     name = part["footprint"]
     lib, fp = library_id(name)
@@ -108,7 +157,13 @@ def footprint(folder, ref, part, uid):
     angle = part.get("rotation", 0)
     if type(angle) is not int or angle not in (0, 90, 180, 270):
         raise ValueError(f"Use 0, 90, 180 or 270 degrees for {ref}")
-    text = text.replace('(layer "F.Cu")', f'(layer "F.Cu")(at {xy(*part["at"])} {angle})', 1)
+    side = part.get("side", "front")
+    if side not in ("front", "back"):
+        raise ValueError(f"Unknown side for {ref}")
+    if side == "back":
+        text = flip_smd(text)
+    layer = '(layer "B.Cu")' if side == "back" else '(layer "F.Cu")'
+    text = text.replace(layer, f"{layer}(at {xy(*part['at'])} {angle})", 1)
     text = re.sub(r'\(property "Reference" "[^"]*"', f'(property "Reference" "{ref}" (hide yes)', text)
     text = re.sub(r'\(property "Value" "[^"]*"', lambda _: f'(property "Value" {q(part["value"])}', text)
     found = set()
@@ -141,12 +196,17 @@ def copper_layers(plan):
 
 
 def create(plan, out, symbols, footprints):
-    if set(plan) - {"vias", "widths", "layers"} != {"size", "parts", "silk", "tracks"}:
-        raise ValueError("Expected size, parts, silk, tracks and optional vias/widths/layers")
+    if set(plan) - {"vias", "widths", "layers", "zones", "back_silk", "power_inputs"} != {
+        "size",
+        "parts",
+        "silk",
+        "tracks",
+    }:
+        raise ValueError("Unknown or missing plan field. See references/automation.md")
     if not plan["parts"] or any(n <= 0 for n in plan["size"]):
         raise ValueError("Need parts and positive board dimensions")
     for ref, part in plan["parts"].items():
-        if set(part) - {"rotation"} != {"symbol", "footprint", "at", "pins", "value"}:
+        if set(part) - {"rotation", "side"} != {"symbol", "footprint", "at", "pins", "value"}:
             raise ValueError(f"Unsupported or missing fields for {ref}")
         x, y = part["at"]
         if not (0 <= x <= plan["size"][0] and 0 <= y <= plan["size"][1]):
@@ -165,7 +225,8 @@ def create(plan, out, symbols, footprints):
     for net in sorted(nets):
         if not re.fullmatch("[A-Za-z0-9_]+", net):
             raise ValueError(f"Invalid net: {net}")
-    paper, cols = sheet_layout(len(plan["parts"]))
+    sources = plan.get("power_inputs", {})
+    paper, cols = sheet_layout(len(plan["parts"]) + len(sources))
     for i, (ref, part) in enumerate(plan["parts"].items()):
         if not re.fullmatch("[A-Za-z]+[0-9]+", ref):
             raise ValueError("Use numbered references")
@@ -174,9 +235,47 @@ def create(plan, out, symbols, footprints):
             libs[name] = symbol(symbols, name)
         components.append(schematic_part(ref, part, uid, root, libs[name], i, cols))
         board.append(footprint(footprints, ref, part, uid))
+    for index, (net, source) in enumerate(sources.items(), 1):
+        ref, pin = source.split(".")
+        if not ref.startswith("J") or plan["parts"][ref]["pins"][pin] != net:
+            raise ValueError(f"Power source {source} does not match {net}")
+        name = "power:PWR_FLAG"
+        libs[name] = symbol(symbols, name)
+        flag = {"value": "PWR_FLAG", "symbol": name, "footprint": "", "pins": {"1": net}}
+        components.append(
+            schematic_part(
+                f"#FLG{index:03}", flag, uuid4(), root, libs[name], len(plan["parts"]) + index - 1, cols
+            )
+        )
+    for text, x, y in plan.get("back_silk", []):
+        board.append(
+            f'(gr_text {q(text)} (at {xy(x, y)})(layer "B.SilkS")(effects(font(size 1 1)(thickness 0.18))(justify mirror)))'
+        )
     for text, x, y in plan["silk"]:
         board.append(
             f'(gr_text {q(text)} (at {xy(x, y)})(layer "F.SilkS")(effects(font(size 1 1)(thickness 0.18))))'
+        )
+    seen = set()
+    for zone in plan.get("zones", []):
+        if set(zone) != {"net", "layer", "clearance", "inset"}:
+            raise ValueError("A pour requires net, layer, clearance and inset")
+        net, layer, clearance, d = (zone[k] for k in ("net", "layer", "clearance", "inset"))
+        if (
+            layer in seen
+            or layer not in copper
+            or net not in nets
+            or not 0 < d < min(w, h) / 2
+            or clearance <= 0
+        ):
+            raise ValueError(f"Invalid or duplicate zone on {layer}")
+        seen.add(layer)
+        corners = "".join(
+            f"(xy {xy(x, y)})" for x, y in [(d, d), (w - d, d), (w - d, h - d), (d, h - d)]
+        )
+        board.append(
+            f'(zone (net "/{net}")(layer "{layer}")(uuid "{uuid4()}")(hatch edge 0.5)'
+            f"(connect_pads yes (clearance {number(clearance)}))(min_thickness 0.25)"
+            f"(fill yes (thermal_gap 0.3)(thermal_bridge_width 0.4))(polygon(pts {corners})))"
         )
     widths = plan.get("widths", {})
     for net, width in widths.items():

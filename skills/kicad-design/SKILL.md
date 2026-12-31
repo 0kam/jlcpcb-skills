@@ -3,7 +3,7 @@ name: kicad-design
 description: >
   Guide a beginner from a device idea to a KiCad schematic and PCB layout.
   Choose PCB vs PCBA, parts, footprints and enclosure fit. Run local KiCad 10 automation for project generation, routed layouts, ERC/DRC, 3D and Gerbers.
-  KiCad 自動操作、配線、基板の構想相談、部品選定、寸法・配置、KiCad 操作、手はんだと工場実装の選択に使う。
+  マイコン基板、ベタ塗り、裏面実装、KiCad 自動操作、配線、基板の構想相談、部品選定、寸法・配置、KiCad 操作、手はんだと工場実装の選択に使う。
 ---
 
 # KiCad design coach
@@ -17,8 +17,9 @@ picture constitute an edited or tested board.
 
 For actual creation, checks, preview or export, use [Local automation](references/automation.md)
 and the bundled scripts relative to this SKILL.md. Run doctor first. If the user asks
-for the small LED demo, run demo. For the 33-part LED bar, run bar. For a custom
-board, translate agreed decisions into a plan including explicit track coordinates.
+for the small LED demo, run demo. For the 33-part LED bar, run bar. For the ATtiny202 temperature demo run sensor. For MCU designs read
+[Microcontroller boards](references/microcontroller.md) and check the actual
+programming interface, supply and firmware mapping. For a custom board, translate agreed decisions into a plan including explicit track coordinates.
 Inspect actual outputs. Report unresolved checks and any command failures.
 Never silently substitute the LED example for another project. In chat without
 local execution, explain the limitation and help prepare requirements.

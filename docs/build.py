@@ -9,7 +9,7 @@ skills = ('kicad-design', 'kicad-review', 'jlcpcb-order')
 for name in skills:
     skill = Path('skills') / name
     files = [skill / 'SKILL.md', *sorted(skill.glob('references/*.md'))]
-    scripts = sorted(skill.glob('scripts/*.py')) + sorted(skill.glob('scripts/*.json'))
+    scripts = sorted(skill.glob('scripts/*.py')) + sorted(skill.glob('scripts/*.json')) + sorted(skill.glob('scripts/*.c'))
     with ZipFile(site / f'{name}.zip', 'w', ZIP_DEFLATED) as z:
         for f in files + scripts:
             z.write(f, f.relative_to(skill.parent))
@@ -27,7 +27,7 @@ with ZipFile(site / 'kicad-starter.zip', 'w', ZIP_DEFLATED) as starter:
                 for parent in ('.claude', '.agents'):
                     starter.writestr(f'my-pcb/{parent}/skills/{entry}', package.read(entry))
 
-for image in ('led-top.png', 'led-angle.png', 'led-bar.png'):
+for image in ('led-top.png', 'led-angle.png', 'led-bar.png', 'sensor-top.png', 'sensor-bottom.png'):
     (site / image).write_bytes((Path('docs') / image).read_bytes())
 
 for lang, filename, alternate, label, title, copy, done in [

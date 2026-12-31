@@ -1,6 +1,7 @@
 """KiCad 10 local design and review. Uses Python 3.10+ standard library."""
 
 import argparse
+import csv
 import json
 import os
 import shutil
@@ -11,7 +12,7 @@ from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
 from bar import led_bar
-from generate import copper_layers, create
+from generate import blocks, copper_layers, create
 
 HERE = Path(__file__).resolve().parent
 MAC = Path("/Applications/KiCad/KiCad.app/Contents")
@@ -58,6 +59,9 @@ def review(cli, pcb, out, plan):
     def run(*args):
         subprocess.run([cli, *args], check=True)
 
+    if plan and plan.get("zones"):
+        # Persist filled copper in generated boards only, before rendering or export.
+        run("pcb", "drc", "--refill-zones", "--save-board", "-o", out / "refill.txt", pcb)
     for kind, check, src, flags in [
         ("sch", "erc", sch, []),
         ("pcb", "drc", pcb, ["--refill-zones", "--schematic-parity"]),
@@ -84,6 +88,25 @@ def review(cli, pcb, out, plan):
             for pin, net in part["pins"].items()
         )
         problems["plan_mismatch"] = expected != nodes
+    if plan and plan.get("zones"):
+        saved = pcb.read_text(encoding="utf8")
+        filled = [z for z in blocks(saved, "zone") if "(filled_polygon" in z]
+        problems["unfilled_zone"] = any(
+            not any(
+                f'(net "/{z["net"]}")' in data and f'(layer "{z["layer"]}")' in data for data in filled
+            )
+            for z in plan["zones"]
+        )
+    if plan and any(p.get("side") == "back" for p in plan["parts"].values()):
+        pos = out / "placement.csv"
+        run("pcb", "export", "pos", "--side", "both", "--format", "csv", "--units", "mm", "-o", pos, pcb)
+        with pos.open(encoding="utf8", newline="") as f:
+            sides = {r["Ref"]: r["Side"] for r in csv.DictReader(f)}
+        problems["wrong_side"] = any(
+            sides.get(ref) != "bottom"
+            for ref, part in plan["parts"].items()
+            if part.get("side") == "back"
+        )
     summary = {
         "counts": problems,
         "nets": len(nets),
@@ -122,6 +145,11 @@ def export(cli, pcb, out, plan):
         or not all(p.stat().st_size for p in plots + drills)
     ):
         sys.exit("Incomplete fabrication output. Inspect fab/.")
+    for zone in plan.get("zones", []):
+        filename = "board-" + zone["layer"].replace(".", "_") + ".gbr"
+        data = (fab / filename).read_text(encoding="utf8")
+        if f"%TO.N,/{zone['net']}*%\nG36*" not in data:
+            sys.exit(f"Could not verify filled zone in {filename}. No ZIP generated.")
     with ZipFile(out / "board-fab.zip", "x", ZIP_DEFLATED) as z:
         for f in plots + drills:
             z.write(f, f.name)
@@ -130,15 +158,15 @@ def export(cli, pcb, out, plan):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=["doctor", "demo", "bar", "build", "review"])
+    parser.add_argument("mode", choices=["doctor", "demo", "bar", "sensor", "build", "review"])
     parser.add_argument("source", nargs="?", type=Path, help="plan JSON for build, PCB copy for review")
     parser.add_argument("--out", type=Path, help="new directory only")
-    parser.add_argument("--fab", action="store_true", help="demo/bar/build only, bare board")
+    parser.add_argument("--fab", action="store_true", help="demo/bar/sensor/build only, bare board")
     args = parser.parse_args()
     if (args.mode in ("build", "review")) != bool(args.source):
         parser.error("Supply a source only for build or review")
-    if args.fab and args.mode not in ("demo", "bar", "build"):
-        parser.error("--fab requires demo, bar or build")
+    if args.fab and args.mode not in ("demo", "bar", "sensor", "build"):
+        parser.error("--fab requires demo, bar, sensor or build")
     cli = locate()
     if args.mode != "review":
         symbols, footprints, models = libraries(cli)
@@ -154,11 +182,13 @@ def main():
     if args.mode == "review":
         pcb = args.source.resolve()
     else:
-        src = HERE / "led.json" if args.mode == "demo" else args.source
+        src = {"demo": HERE / "led.json", "sensor": HERE / "sensor.json"}.get(args.mode, args.source)
         plan = led_bar() if args.mode == "bar" else json.loads(src.read_text(encoding="utf8"))
         create(plan, out, symbols, footprints)
         (out / "plan.json").write_text(json.dumps(plan, indent=2), encoding="utf8")
         pcb = out / "board.kicad_pcb"
+    if args.mode == "sensor":
+        shutil.copyfile(HERE / "sensor.c", out / "sensor.c")
     review(cli, pcb, out, plan)
     if args.fab:
         export(cli, pcb, out, plan)

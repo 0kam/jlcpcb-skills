@@ -2,7 +2,7 @@
 
 [kicad-starter.zip を保存](kicad-starter.zip){: .download download="kicad-starter.zip"}　[中身を確認](https://github.com/0kam/jlcpcb-skills/tree/main/skills)
 
-<nav><a href="#setup">環境設定</a><a href="#start">デモ実行</a><a href="#design">自分の設計</a><a href="#review">外観・検査</a><a href="#export">製造データ</a><a href="#quote">見積もり</a></nav>
+<nav><a href="#setup">環境設定</a><a href="#start">デモ実行</a><a href="#sensor">温度表示基板</a><a href="#design">自分の設計</a><a href="#review">外観・検査</a><a href="#export">製造データ</a><a href="#quote">見積もり</a></nav>
 
 ## 01　PC に準備するもの {#setup}
 
@@ -45,6 +45,22 @@ START.md に従い、kicad-design の bar を bar-v1 に生成して。電源と
 
 LED と抵抗を16個ずつ、電源端子を1個配置した 87 × 21 mm の例です。18ネット、貫通ビア16個、回路図は A3 です。次の設計では出力した `plan.json` をコピーして変更できます。電源条件、電流、抵抗値は実部品で再確認してください。
 
+## マイコンで温度の上昇を知らせる {#sensor}
+
+[![表面。中央に ATtiny202、左にサーミスタ、右に電源と書き込み端子](sensor-top.png)](sensor-top.png)
+[![裏面。GND ベタと抵抗 R2、赤色 LED D1 の K 表示](sensor-bottom.png)](sensor-bottom.png)
+
+**32 × 26 mm の2層基板です。** 表面の TH1 が温まると抵抗が下がります。マイコンがその変化を読み、約30 ℃で裏面の赤い LED を点灯、約28 ℃で消灯する設計です。点灯と消灯の温度に差をつけ、境目でのちらつきを抑えます。
+
+```
+START.md に従って kicad-design の sensor を sensor-v1 に作成して。電源と書き込み端子、センサーから LED までの経路、裏面の GND ベタと LED の向きを図で確認して。ファームウェアはソースまで。書き込みや発注はしないで。
+```
+
+- **表面**　U1 は [ATtiny202（8ピン SOIC）](https://ww1.microchip.com/downloads/en/DeviceDoc/ATtiny202-402-AVR-MCU-with-Core-Independent-Peripherals_and-picoPower-40001969A.pdf#page=13)。左上が1番ピンです。R1 は 10 kΩ、TH1 は 25 ℃で 10 kΩ の NTC（B3950）、C1 は 100 nF です。
+- **端子**　J1 は表面の上から安定化した 3.3 V、書き込み信号 UPDI、GND。電圧調整・逆接保護はありません。書き込み器と外部電源の両方から給電しないでください。J2 は左から PA1・PA2・PA3 で、GND は J1 と共用します。
+- **裏面**　R2 は 1 kΩ、D1 は赤色 LED です。K がカソードです。広い銅箔で GND をつなぎます。配置表 `placement.csv` の D1 と R2 が bottom になっていることを確認します。工場提出用の角度補正は別途必要です。
+- **実際に動かすには**　生成される `sensor.c` を AVR 用にコンパイルし、対応する UPDI 書き込み器を使います。[部品・配線・ビルド手順](https://github.com/0kam/jlcpcb-skills/blob/main/skills/kicad-design/references/microcontroller.md) を確認してください。温度は部品の公称値からの計算で、実機では未校正です。保護装置には使用できません。
+
 ## 03　作りたいものを伝える {#design}
 
 例はスイッチを押すと点灯する LED 基板です。用途・電源・寸法・組み立て方を書き、未定のことは質問してもらいます。
@@ -69,7 +85,7 @@ kicad-design を使って相談に乗ってください。単3電池2本の外�
 kicad-design で合意した仕様を my-plan.json にまとめて。実際の部品ライブラリで端子と穴径を確認し、配置案を寸法付きで見せて。私の確認後に配線経路を決め、build で prototype-v1 に生成して検査して。対応できない条件は省略せず教えて。
 ```
 
-AI が配置と配線経路を指定し、プログラムが KiCad ファイルに変換します。部品数に応じて回路図の列数と用紙が変わります。矩形の2層・4層基板、表面部品の90°単位の回転、ネット別の配線幅、貫通ビアに対応します。単一ユニットの非派生シンボルを使います。汎用自動配線、裏面実装、ベタ塗り、複雑な外形には未対応です。[設計データの書式と制約](https://github.com/0kam/jlcpcb-skills/blob/main/skills/kicad-design/references/automation.md)
+AI が配置と配線経路を指定し、プログラムが KiCad ファイルに変換します。部品数に応じて回路図の列数と用紙が変わります。矩形の2層・4層基板、標準の表面実装部品の両面配置と90°単位の回転、各銅箔層に1つの矩形ベタ、ネット別の配線幅、貫通ビアに対応します。単一ユニットの非派生シンボルを使います。汎用自動配線、複数領域のベタ、複雑な外形には未対応です。[設計データの書式と制約](https://github.com/0kam/jlcpcb-skills/blob/main/skills/kicad-design/references/automation.md)
 
 ### KiCad で確認・手直しする場合
 

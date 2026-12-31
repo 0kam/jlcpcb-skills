@@ -2,7 +2,7 @@
 
 [Download kicad-starter.zip](kicad-starter.zip){: .download download="kicad-starter.zip"}　[Inspect the source](https://github.com/0kam/jlcpcb-skills/tree/main/skills)
 
-<nav><a href="#setup">Setup</a><a href="#start">Run the demo</a><a href="#design">Your design</a><a href="#review">Preview & checks</a><a href="#export">Export</a><a href="#quote">Quote</a></nav>
+<nav><a href="#setup">Setup</a><a href="#start">Run the demo</a><a href="#sensor">Sensor board</a><a href="#design">Your design</a><a href="#review">Preview & checks</a><a href="#export">Export</a><a href="#quote">Quote</a></nav>
 
 ## 01　Set up your computer {#setup}
 
@@ -45,6 +45,22 @@ Follow START.md and run kicad-design bar in bar-v1. Explain the supply and retur
 
 This 87 × 21 mm example uses 16 LEDs, 16 resistors and one power connector. Expect 18 nets, 16 through vias and an A3 schematic. Copy the generated `plan.json` to adapt it. Check supply, current and resistor values against actual parts.
 
+## Build a temperature indicator {#sensor}
+
+[![Front with ATtiny202, thermistor and programming header](sensor-top.png)](sensor-top.png)
+[![Rear ground pour with R2 and the K mark for LED D1](sensor-bottom.png)](sensor-bottom.png)
+
+**A 32 × 26 mm two-layer board.** The resistance of TH1 falls as it warms. The MCU reads the divider and switches the rear red LED on around 30 °C and off around 28 °C. The gap prevents flicker near the threshold.
+
+```
+Follow START.md and run kicad-design sensor in sensor-v1. Show the supply and programming header, signal path, rear GND pour and LED polarity. Provide firmware source only. Do not flash or order.
+```
+
+- **Front** — U1 is an [ATtiny202 in 8-pin SOIC](https://ww1.microchip.com/downloads/en/DeviceDoc/ATtiny202-402-AVR-MCU-with-Core-Independent-Peripherals_and-picoPower-40001969A.pdf#page=13). Pin 1 is upper left. R1 is 10 kΩ, TH1 is a 10 kΩ NTC at 25 °C (B3950) and C1 is 100 nF.
+- **Headers** — From the top, J1 carries regulated 3.3 V, UPDI programming data and GND. No regulator or reverse polarity protection. Use only one supply. J2 exposes PA1, PA2 and PA3 from left to right. Use J1 for ground.
+- **Back** — R2 is 1 kΩ. K marks the cathode of the red LED D1. A copper pour carries GND. Check that D1 and R2 are on the bottom in `placement.csv`. Check vendor rotation before assembly.
+- **Bring-up** — Compile the generated `sensor.c` for AVR and use a compatible UPDI programmer. See [parts, wiring and build instructions](https://github.com/0kam/jlcpcb-skills/blob/main/skills/kicad-design/references/microcontroller.md). Temperatures are nominal estimates. This uncalibrated prototype has not been tested in hardware. Do not use it for protection.
+
 ## 03　Describe what you want {#design}
 
 Tell the assistant what the board should do, where power comes from, how much space you have and who will solder it. Invite questions about the gaps.
@@ -69,7 +85,7 @@ Check the battery voltage range, LED forward voltage and target current, switch 
 Use kicad-design to write our agreed design to my-plan.json. Check actual library pins and drill sizes. Show a dimensioned placement proposal. After I confirm, specify track paths, run build into prototype-v1 and check the results. Identify unsupported requirements.
 ```
 
-The agent specifies locations and track paths. The generator scales the schematic grid and paper with part count. It supports rectangular two- and four-layer boards, front-side parts rotated in 90° steps, per-net widths and through vias. Use non-derived single-unit symbols. No general autorouting, backside placement, copper pours or complex outlines. [Plan format and limitations](https://github.com/0kam/jlcpcb-skills/blob/main/skills/kicad-design/references/automation.md)
+The agent specifies locations and track paths. The generator scales the schematic grid and paper with part count. It supports rectangular two- and four-layer boards, standard SMD parts on either side in 90° steps, one rectangular pour per copper layer, per-net widths and through vias. Use non-derived single-unit symbols. No general autorouting, multiple pours per layer or complex outlines. [Plan format and limitations](https://github.com/0kam/jlcpcb-skills/blob/main/skills/kicad-design/references/automation.md)
 
 ### Inspecting or editing in KiCad
 

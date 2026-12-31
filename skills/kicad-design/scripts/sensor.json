@@ -1,0 +1,36 @@
+{
+  "size": [32, 26],
+  "parts": {
+    "U1": {"symbol":"MCU_Microchip_ATtiny:ATtiny202-SS","footprint":"Package_SO:SOIC-8_3.9x4.9mm_P1.27mm","value":"ATtiny202-SS","at":[16,13],"pins":{"1":"VCC","2":"SENSE","3":"LED","4":"PA1","5":"PA2","6":"UPDI","7":"PA3","8":"GND"}},
+    "J1": {"symbol":"Connector_Generic:Conn_01x03","footprint":"Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical","value":"Power UPDI","at":[27,11.095],"pins":{"1":"VCC","2":"UPDI","3":"GND"}},
+    "J2": {"symbol":"Connector_Generic:Conn_01x03","footprint":"Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical","value":"GPIO","at":[13.525,21],"rotation":90,"pins":{"1":"PA1","2":"PA2","3":"PA3"}},
+    "C1": {"symbol":"Device:C","footprint":"Capacitor_SMD:C_0805_2012Metric","value":"100n","at":[13.525,8],"pins":{"1":"VCC","2":"GND"}},
+    "R1": {"symbol":"Device:R","footprint":"Resistor_SMD:R_0805_2012Metric","value":"10k","at":[9,8],"rotation":270,"pins":{"1":"VCC","2":"SENSE"}},
+    "TH1": {"symbol":"Device:Thermistor_NTC","footprint":"Resistor_SMD:R_0805_2012Metric","value":"10k NTC B3950","at":[5,12.365],"rotation":180,"pins":{"1":"SENSE","2":"GND"}},
+    "R2": {"symbol":"Device:R","footprint":"Resistor_SMD:R_0805_2012Metric","value":"1k","side":"back","at":[10.8,17],"rotation":270,"pins":{"1":"LED","2":"ANODE"}},
+    "D1": {"symbol":"Device:LED","footprint":"LED_SMD:LED_0805_2012Metric","value":"Red","side":"back","at":[10.8,21.5],"rotation":90,"pins":{"1":"GND","2":"ANODE"}}
+  },
+  "power_inputs": {"VCC":"J1.1","GND":"J1.3"},
+  "silk": [["U1",16,17.4],["1",11,11],["J1",27,8.4],["3V3",23.4,11.095],["UPDI",23,13.635],["GND",23.4,16.175],["J2",10.5,21],["PA1",12.6,24],["2",16.065,24],["3",18.605,24],["C1",13.525,6],["R1",6.6,8],["TH1",5,14.6],["TEMP",23.5,4]],
+  "back_silk": [["D1",10.8,24.5],["K",8.6,22.44],["R2",13.6,17],["HOT",5.8,20]],
+  "widths":{"VCC":0.4,"GND":0.4},
+  "zones":[{"net":"GND","layer":"B.Cu","clearance":0.3,"inset":0.6}],
+  "vias":[["UPDI",19.8,13.635,0.8,0.4],["GND",15.9,8,0.8,0.4],["GND",20.6,11.095,0.8,0.4],["GND",2.5,12.365,0.8,0.4],["LED",10.8,13.635,0.8,0.4]],
+  "tracks":[
+    ["VCC","F.Cu",[13.525,11.095],[12.575,10.145],[12.575,8],[12.575,4.5],[18,4.5],[21.595,8.095],[24,8.095],[27,11.095]],
+    ["VCC","F.Cu",[9,7.0875],[9.9125,7.0875],[10.825,8],[12.575,8]],
+    ["SENSE","F.Cu",[5.9125,12.365],[9,12.365],[13.525,12.365]],
+    ["SENSE","F.Cu",[9,8.9125],[9,12.365]],
+    ["GND","F.Cu",[14.475,8],[15.9,8]],
+    ["GND","F.Cu",[18.475,11.095],[20.6,11.095]],
+    ["GND","F.Cu",[4.0875,12.365],[2.5,12.365]],
+    ["LED","F.Cu",[13.525,13.635],[10.8,13.635]],
+    ["LED","B.Cu",[10.8,13.635],[10.8,16.0875]],
+    ["ANODE","B.Cu",[10.8,17.9125],[10.8,20.5625]],
+    ["PA1","F.Cu",[13.525,14.905],[13.525,21]],
+    ["PA2","F.Cu",[18.475,14.905],[18.475,16],[16.065,18.41],[16.065,21]],
+    ["PA3","F.Cu",[18.475,12.365],[20.4,12.365],[21,12.965],[21,18.605],[18.605,21]],
+    ["UPDI","F.Cu",[18.475,13.635],[19.8,13.635]],
+    ["UPDI","B.Cu",[19.8,13.635],[27,13.635]]
+  ]
+}

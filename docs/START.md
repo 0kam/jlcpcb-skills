@@ -21,7 +21,8 @@ Read `.agents/skills/kicad-design/SKILL.md` and its `references/automation.md`
 Report missing dependencies before attempting generation.
 
 Choose the requested task only. The small LED example uses demo. The 33-part
-LED bar uses bar. For the user's own design, agree on the circuit and layout
+LED bar uses bar. The ATtiny202 temperature demo uses sensor. Read the
+microcontroller notes and explain both board sides. Do not flash hardware. For the user's own design, agree on the circuit and layout
 before build. For existing files use review on a copy. Choose a fresh output
 folder. Don't use --fab unless asked. Inspect the reports and images. State
 what remains unverified. Do not upload files, order or pay.
