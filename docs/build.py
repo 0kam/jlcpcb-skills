@@ -19,6 +19,7 @@ for name in skills:
     (site / f'{name}.txt').write_text(text, encoding='utf8')
 
 with ZipFile(site / 'kicad-starter.zip', 'w', ZIP_DEFLATED) as starter:
+    starter.write('docs/START.md', 'my-pcb/START.md')
     starter.write('README.md', 'my-pcb/README.md')
     for name in skills:
         with ZipFile(site / f'{name}.zip') as package:
@@ -26,7 +27,7 @@ with ZipFile(site / 'kicad-starter.zip', 'w', ZIP_DEFLATED) as starter:
                 for parent in ('.claude', '.agents'):
                     starter.writestr(f'my-pcb/{parent}/skills/{entry}', package.read(entry))
 
-for image in ('led-top.png', 'led-angle.png'):
+for image in ('led-top.png', 'led-angle.png', 'led-bar.png'):
     (site / image).write_bytes((Path('docs') / image).read_bytes())
 
 for lang, filename, alternate, label, title, copy, done in [

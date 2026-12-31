@@ -4,13 +4,9 @@
 
 **[Download the local starter / 自動操作スターター](https://0kam.github.io/jlcpcb-skills/kicad-starter.zip)**
 
-Unzip and open the folder containing this README in **Claude Code or Codex**.
-Install KiCad 10 with libraries and Python 3.10+. Ask the agent to run
-`kicad-design` doctor and demo in a new folder. No pip packages required.
-The starter includes project skills for both tools. Plain chat can help plan
-but cannot run this local workflow on its own.
+**ChatGPT デスクトップアプリ**で ZIP を展開した先の `START.md` があるフォルダを開きます。KiCad 10（ライブラリ込み）と Python 3.10 以上を用意し、「START.md に従って LED デモを実行して」と依頼してください。ローカルのコマンド実行が必要です。通常画面で利用できないときはアプリ内の Codex でフォルダを開いてください。Claude Code にも対応します。
 
-**Claude Code または Codex** で設計から検査まで試せます。KiCad 10（ライブラリ込み）と Python 3.10 以上を用意し、展開した README のあるフォルダで「kicad-design の doctor と LED デモを実行して」と依頼してください。通常のチャットは相談用です。
+Open the extracted folder containing `START.md` in **ChatGPT desktop** with local command access or in Claude Code. Ask “Follow START.md and run the LED demo.” Install KiCad 10 with libraries and Python 3.10+. If needed, use the local Codex view in the app. Availability depends on [account and workspace settings](https://help.openai.com/en/articles/20001275-agentic-tools-in-chatgpt). No Codex CLI installation is needed for desktop.
 
 | Stage / 段階 | Skill ZIP | Chat attachment / 添付用 |
 |---|---|---|
@@ -24,22 +20,29 @@ For individual downloads, extract the selected folder into your project’s `.cl
 
 ## KiCad 10 automation / 自動操作
 
-Run from the starter folder. For Claude Code replace `.agents` with `.claude`.
+Optional terminal commands for the starter folder. For Claude Code replace `.agents` with `.claude`.
 In the source checkout use `skills/kicad-design/scripts/kicad.py`.
 
 ```sh
 python3 -B .agents/skills/kicad-design/scripts/kicad.py doctor
 python3 -B .agents/skills/kicad-design/scripts/kicad.py demo --out led-v1
+python3 -B .agents/skills/kicad-design/scripts/kicad.py bar --out bar-v1
 python3 -B .agents/skills/kicad-design/scripts/kicad.py build plan.json --out revision-2 --fab
 python3 -B .agents/skills/kicad-design/scripts/kicad.py review copy/name.kicad_pcb --out review-1
 ```
 
 The agent specifies part locations and routes in JSON. The generator supports
-up to 16 simple parts on rectangular two-layer boards. No autorouter.
+rectangular two- and four-layer boards, rotated front-side parts, per-net widths and through vias. Sheet size scales with part count. No autorouter.
 See the design skill's `references/automation.md` for constraints.
 Inspect all outputs before use. The LED demo is untested in hardware.
 
-AI が配置と配線経路を指定し、スクリプトが KiCad ファイルを作成します。矩形2層、最大16部品の小規模な設計向けです。汎用自動配線や発注は行いません。LED デモは実機未検証です。
+AI が配置と配線経路を指定し、スクリプトが KiCad ファイルを作成します。矩形2層・4層、表面部品の回転、ネット別配線幅、貫通ビアに対応し、部品数に応じて回路図用紙が広がります。汎用自動配線や発注は行いません。LED デモは実機未検証です。
+
+### Verification / 検証範囲
+
+On macOS with KiCad 10.0.5, the 33-part bar and a 101-part variant (50 repeated LED branches) passed ERC, DRC, unrouted and parity checks. A separate four-layer test checked both inner Gerbers for tracks. Ignored rules are listed in summary.json. These checks do not cover complex ICs, hardware operation or the desktop app UI.
+
+macOS・KiCad 10.0.5 で33部品と101部品（LED 回路50組）の検査、別の4層基板で内層2枚の配線出力を確認しました。検査対象外のルールは summary.json を参照してください。複雑な IC、実機動作、ChatGPT デスクトップアプリの画面操作は未検証です。
 
 ## jlcpcb-order
 

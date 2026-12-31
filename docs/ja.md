@@ -1,4 +1,4 @@
-**Claude Code または Codex を使って、PC 上で KiCad を動かします。** 最初はボタンを押すと光る LED 基板を例に、回路図・配線済み基板・検査結果・3D 画像をまとめて作ります。
+**ChatGPT デスクトップアプリまたは Claude Code を使って、PC 上で KiCad を動かします。** 最初はボタンを押すと光る LED 基板を例に、回路図・配線済み基板・検査結果・3D 画像をまとめて作ります。
 
 [kicad-starter.zip を保存](kicad-starter.zip){: .download download="kicad-starter.zip"}　[中身を確認](https://github.com/0kam/jlcpcb-skills/tree/main/skills)
 
@@ -7,26 +7,43 @@
 ## 01　PC に準備するもの {#setup}
 
 1. [KiCad 10](https://www.kicad.org/download/) を OS に合わせてインストールします。シンボル（回路記号）、フットプリント（部品の取り付け形状）、3D モデルも入れます。初回起動時は標準のライブラリ設定を選びます。
-2. [Python 3.10 以上](https://www.python.org/downloads/) を用意します。ターミナルで `python3 --version`（Windows は PowerShell で `py -3 --version`）を実行し、バージョンを確認します。追加のパッケージは不要です。
-3. Claude を使う方は [Claude Code](https://code.claude.com/docs/en/quickstart)、ChatGPT を使う方は [Codex CLI](https://github.com/openai/codex#installing-and-running-codex-cli) の公式手順で、どちらか一つを同じ PC にインストールします。CLI は文字で操作するアプリです。利用できるアカウントが必要です。
-4. 上の ZIP を展開します。中の `README.md` が見えるフォルダが作業場所です。AI が読む手順書（スキル）と自動操作用プログラムは隠しフォルダ `.claude/skills` と `.agents/skills` に入っています。フォルダごと使ってください。
-
-> 普段の Web チャットだけでは手元の KiCad は動きません。自動操作では AI がローカルで設計ファイルを作り、KiCad 付属のコマンドを実行します。画面上でマウスが動くわけではありません。
+2. [Python 3.10 以上](https://www.python.org/downloads/) を用意します。追加のパッケージは不要です。バージョン確認は次の手順で AI に任せられます。
+3. [ChatGPT デスクトップアプリ](https://chatgpt.com/download/) または [Claude Code](https://code.claude.com/docs/en/quickstart) を同じ PC に入れ、ログインします。
+4. スターター ZIP を展開し、`START.md` と `README.md` がある `my-pcb` フォルダを見つけます。隠しフォルダに手順書（スキル）とプログラムがあるので、フォルダごと使います。
 
 ## 02　LED 基板を作ってみる {#start}
 
-ターミナルで `cd` と半角スペースを入力し、作業フォルダをドラッグして Enter。次のどちらかを実行し、ログインします。作業場所と実行内容を確認して許可します。
+### ChatGPT デスクトップアプリから
 
-- **Claude Code**　`claude` を起動し、次の依頼の先頭に `/kicad-design` を付けます。
-- **Codex**　`codex` を起動し、先頭に `$kicad-design` を付けます。
+1. アプリの「フォルダを開く」で `my-pcb` を選びます。Chat と Work が分かれている場合は Work を使います。ファイルの添付だけでは PC 上のプログラムは動きません。
+2. 下の依頼を貼り付けます。対象フォルダと実行内容を確認し、必要な読み書きとコマンド実行を許可します。自分でターミナルを開く必要はありません。
+3. フォルダを開けない、または実行できない場合は、アプリのメニューで **Codex** に切り替え、同じフォルダをローカルで開いて依頼します。Codex CLI の追加インストールは不要です。
+
+[ローカル操作の利用可否](https://help.openai.com/en/articles/20001275-agentic-tools-in-chatgpt) はプランや組織設定で変わります。Web・スマホのみの場合は、このページ末尾のテキスト版を使って仕様を相談し、PC で設計を続けます。
+
+### Claude Code から
+
+ターミナルで `cd` と半角スペースを入力し、`my-pcb` をドラッグして Enter。`claude` を起動し、次の依頼の先頭に `/kicad-design` を付けます。
+
+### 最初の依頼
 
 ```
-kicad-design の doctor で環境を確認し、同梱の LED デモを led-v1 に生成して。検査結果と対象外の項目を説明し、回路図と3D画像の場所を教えて。外部送信や発注はしないで。
+このフォルダの START.md を読んで、PC 上の Python と KiCad を確認して。kicad-design の doctor が通ったら小さな LED デモを led-v1 に生成して。検査結果と対象外の項目を説明し、回路図と3D画像を見せて。外部送信や発注はしないで。
 ```
 
 **何ができたら成功？**　`led-v1/board.kicad_pro` を KiCad で開きます。回路図と基板は編集可能です。`schematic.pdf` は回路図、`top.png`・`bottom.png`・`angle.png` は外観です。`summary.json` で4ネット、ERC・DRC・未配線・回路図不一致が各0件、計画との不一致が false か確認します。
 
 **うまくいかないとき**　スキルが出なければ README と隠しフォルダのある場所で再起動します。KiCad が見つからない場合は `KICAD_CLI` に実行ファイルの絶対パスを指定します。ライブラリ不足は doctor に表示された項目を追加します。既存フォルダには上書きしないので、再試行は `led-v2` などを指定します。同じ PC では一度に一つずつ実行します。
+
+### もう一歩進んで、33部品の LED バーを作る
+
+[![16組の LED と抵抗、電源コネクタを並べた基板](led-bar.png)](led-bar.png)
+
+```
+START.md に従い、kicad-design の bar を bar-v1 に生成して。電源と戻り線がどこを通るか、表裏の画像と回路図で説明して。外部送信はしないで。
+```
+
+LED と抵抗を16個ずつ、電源端子を1個配置した 87 × 21 mm の例です。18ネット、貫通ビア16個、回路図は A3 です。次の設計では出力した `plan.json` をコピーして変更できます。電源条件、電流、抵抗値は実部品で再確認してください。
 
 ## 03　作りたいものを伝える {#design}
 
@@ -52,7 +69,7 @@ kicad-design を使って相談に乗ってください。単3電池2本の外�
 kicad-design で合意した仕様を my-plan.json にまとめて。実際の部品ライブラリで端子と穴径を確認し、配置案を寸法付きで見せて。私の確認後に配線経路を決め、build で prototype-v1 に生成して検査して。対応できない条件は省略せず教えて。
 ```
 
-AI が部品の位置と配線経路を設計し、プログラムがその指示をファイルに変換します。対応範囲は矩形の2層基板、単純な単一ユニットの部品16個まで、表面配置・回転なし、配線幅0.3 mm です。汎用の自動配線、ビア、ベタ塗り、複雑な外形には対応していません。[設計データの書式と制約](https://github.com/0kam/jlcpcb-skills/blob/main/skills/kicad-design/references/automation.md)
+AI が配置と配線経路を指定し、プログラムが KiCad ファイルに変換します。部品数に応じて回路図の列数と用紙が変わります。矩形の2層・4層基板、表面部品の90°単位の回転、ネット別の配線幅、貫通ビアに対応します。単一ユニットの非派生シンボルを使います。汎用自動配線、裏面実装、ベタ塗り、複雑な外形には未対応です。[設計データの書式と制約](https://github.com/0kam/jlcpcb-skills/blob/main/skills/kicad-design/references/automation.md)
 
 ### KiCad で確認・手直しする場合
 

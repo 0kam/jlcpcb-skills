@@ -13,11 +13,11 @@ question give the next action, expected screen and recovery if it differs.
 For a new project proceed interactively. Never imply that instructions or a
 picture constitute an edited or tested board.
 
-## Local execution in Claude Code or Codex
+## Local execution in ChatGPT desktop, Claude Code or Codex
 
 For actual creation, checks, preview or export, use [Local automation](references/automation.md)
 and the bundled scripts relative to this SKILL.md. Run doctor first. If the user asks
-for the LED demo, run it immediately, without a design interview. For a custom
+for the small LED demo, run demo. For the 33-part LED bar, run bar. For a custom
 board, translate agreed decisions into a plan including explicit track coordinates.
 Inspect actual outputs. Report unresolved checks and any command failures.
 Never silently substitute the LED example for another project. In chat without

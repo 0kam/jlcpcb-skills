@@ -57,6 +57,35 @@ class LocalWorkflow(unittest.TestCase):
         self.assertIn("(end 35.000000 24.000000)", (out / "board.kicad_pcb").read_text(encoding="utf8"))
         self.assertFalse((out / "board-fab.zip").exists())
 
+    def test_bar(self):
+        self.cli("bar", "--out", "bar", "--fab")
+        out = self.path / "bar"
+        plan = json.loads((out / "plan.json").read_text())
+        self.assertEqual(len(plan["parts"]), 33)
+        summary = json.loads((out / "summary.json").read_text())
+        self.assertEqual(summary["nets"], 18)
+        self.assertFalse(any(summary["counts"].values()))
+        self.assertIn('(paper "A3")', (out / "board.kicad_sch").read_text(encoding="utf8"))
+        with ZipFile(out / "board-fab.zip") as z:
+            drill = z.read("board.drl")
+            self.assertIn(b"ViaDrill", drill)
+            self.assertEqual(sum(line.startswith(b"X") for line in drill.splitlines()), 18)
+            self.assertIn(b"C,0.500000", z.read("board-B_Cu.gbr"))
+
+    def test_inner_copper(self):
+        plan = json.loads((TOOLS / "led.json").read_text())
+        plan["layers"] = 4
+        plan["tracks"][1][1] = "In1.Cu"
+        plan["tracks"][2][1] = "In2.Cu"
+        (self.path / "four.json").write_text(json.dumps(plan))
+        self.cli("build", "four.json", "--out", "four", "--fab")
+        with ZipFile(self.path / "four/board-fab.zip") as z:
+            self.assertEqual(len(z.namelist()), 10)
+            for i in [1, 2]:
+                data = z.read(f"board-In{i}_Cu.gbr")
+                self.assertIn(f"Copper,L{i + 1},Inr".encode(), data)
+                self.assertIn(b"D01*", data)
+
     def test_unrouted(self):
         plan = json.loads((TOOLS / "led.json").read_text())
         plan["tracks"].pop()

@@ -27,3 +27,4 @@ ol,ul{padding-left:1.5em}
 img{width:100%;height:auto;background:#e7eee6;border-radius:8px}
 p:has(img){display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media(max-width:600px){p:has(img){grid-template-columns:1fr}}
+p:has(img):not(:has(a + a)){display:block}

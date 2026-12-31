@@ -10,7 +10,8 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
-from generate import create
+from bar import led_bar
+from generate import copper_layers, create
 
 HERE = Path(__file__).resolve().parent
 MAC = Path("/Applications/KiCad/KiCad.app/Contents")
@@ -103,18 +104,23 @@ def review(cli, pcb, out, plan):
         sys.exit("Review findings in summary.json and reports. No fabrication ZIP generated.")
 
 
-def export(cli, pcb, out):
+def export(cli, pcb, out, plan):
     fab = out / "fab"
     fab.mkdir()
-    layers = "F.Cu,B.Cu,F.Mask,B.Mask,F.Silkscreen,B.Silkscreen,Edge.Cuts"
+    layers = [*copper_layers(plan), "F.Mask", "B.Mask", "F.Silkscreen", "B.Silkscreen", "Edge.Cuts"]
     for job, flags in [
-        ("gerbers", ["--no-protel-ext", "--check-zones", "-l", layers]),
+        ("gerbers", ["--no-protel-ext", "--check-zones", "-l", ",".join(layers)]),
         ("drill", ["--format", "excellon"]),
     ]:
         subprocess.run([cli, "pcb", "export", job, *flags, "-o", str(fab) + os.sep, pcb], check=True)
     plots = sorted(fab.glob("*.gbr"))
     drills = sorted(fab.glob("*.drl"))
-    if len(plots) != 7 or not drills or not all(p.stat().st_size for p in plots + drills):
+    expected = {"board-" + layer.replace(".", "_") + ".gbr" for layer in layers}
+    if (
+        {f.name for f in plots} != expected
+        or not drills
+        or not all(p.stat().st_size for p in plots + drills)
+    ):
         sys.exit("Incomplete fabrication output. Inspect fab/.")
     with ZipFile(out / "board-fab.zip", "x", ZIP_DEFLATED) as z:
         for f in plots + drills:
@@ -124,15 +130,15 @@ def export(cli, pcb, out):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=["doctor", "demo", "build", "review"])
+    parser.add_argument("mode", choices=["doctor", "demo", "bar", "build", "review"])
     parser.add_argument("source", nargs="?", type=Path, help="plan JSON for build, PCB copy for review")
     parser.add_argument("--out", type=Path, help="new directory only")
-    parser.add_argument("--fab", action="store_true", help="demo/build only, bare two-layer board")
+    parser.add_argument("--fab", action="store_true", help="demo/bar/build only, bare board")
     args = parser.parse_args()
     if (args.mode in ("build", "review")) != bool(args.source):
         parser.error("Supply a source only for build or review")
-    if args.fab and args.mode not in ("demo", "build"):
-        parser.error("--fab requires demo or build")
+    if args.fab and args.mode not in ("demo", "bar", "build"):
+        parser.error("--fab requires demo, bar or build")
     cli = locate()
     if args.mode != "review":
         symbols, footprints, models = libraries(cli)
@@ -149,13 +155,13 @@ def main():
         pcb = args.source.resolve()
     else:
         src = HERE / "led.json" if args.mode == "demo" else args.source
-        plan = json.loads(src.read_text(encoding="utf8"))
+        plan = led_bar() if args.mode == "bar" else json.loads(src.read_text(encoding="utf8"))
         create(plan, out, symbols, footprints)
-        shutil.copyfile(src, out / "plan.json")
+        (out / "plan.json").write_text(json.dumps(plan, indent=2), encoding="utf8")
         pcb = out / "board.kicad_pcb"
     review(cli, pcb, out, plan)
     if args.fab:
-        export(cli, pcb, out)
+        export(cli, pcb, out, plan)
     print(f"Outputs: {out}. Check ignored rules, models, dimensions and physical parts.")
 
 

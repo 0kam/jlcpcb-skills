@@ -1,4 +1,4 @@
-**Run KiCad locally with Claude Code or Codex.** Start with a push-button LED board. Generate an editable schematic, a routed board, check reports and 3D views in one run.
+**Run KiCad locally with ChatGPT desktop or Claude Code.** Start with a push-button LED board. Generate an editable schematic, a routed board, check reports and 3D views in one run.
 
 [Download kicad-starter.zip](kicad-starter.zip){: .download download="kicad-starter.zip"}　[Inspect the source](https://github.com/0kam/jlcpcb-skills/tree/main/skills)
 
@@ -7,26 +7,43 @@
 ## 01　Set up your computer {#setup}
 
 1. Install [KiCad 10](https://www.kicad.org/download/) for your OS. Include symbols (circuit diagrams), footprints (physical mounting patterns) and 3D models. Accept the default library tables at first launch.
-2. Install [Python 3.10 or newer](https://www.python.org/downloads/). Check with `python3 --version` in Terminal or `py -3 --version` in Windows PowerShell. No additional packages are needed.
-3. Install either [Claude Code](https://code.claude.com/docs/en/quickstart) for Claude or [Codex CLI](https://github.com/openai/codex#installing-and-running-codex-cli) for ChatGPT on the same computer. Follow the official instructions for your OS. A CLI is a program you control by typing in a terminal. You need an eligible account.
-4. Extract the starter ZIP. Work in the folder containing `README.md`. Keep the entire folder together. The skills (instructions for your assistant) and automation scripts live in hidden directories called `.claude/skills` and `.agents/skills`.
-
-> Ordinary web chat alone cannot operate your local KiCad installation. The agent writes local files and runs KiCad commands in the background. You won’t see a mouse moving on screen.
+2. Install [Python 3.10 or newer](https://www.python.org/downloads/). No extra packages are required. Your assistant can check the version in the next step.
+3. Install [ChatGPT desktop](https://chatgpt.com/download/) or [Claude Code](https://code.claude.com/docs/en/quickstart) on that computer and sign in.
+4. Extract the starter ZIP. Locate the `my-pcb` folder containing `START.md` and `README.md`. Keep the whole folder together. The instructions (skills) and programs are in hidden subfolders.
 
 ## 02　Run the LED demo {#start}
 
-In Terminal or PowerShell type `cd` followed by a space, drag in the working folder and press Enter. Choose one route and sign in. Check the folder and commands before granting permissions.
+### ChatGPT desktop
 
-- **Claude Code** — Run `claude` and prefix the request below with `/kicad-design`.
-- **Codex** — Run `codex` and prefix the request with `$kicad-design`.
+1. Use Open Folder to select `my-pcb`. Choose Work if you see separate Chat and Work tabs. Attaching files alone does not give access to local programs.
+2. Paste the request below. Check the working folder and proposed commands before allowing file access and local execution. You can stay in the app.
+3. If local folders or execution are unavailable, select **Codex** from the app menu. Open the same folder locally and repeat the request. No separate Codex CLI installation is required.
+
+[Local access](https://help.openai.com/en/articles/20001275-agentic-tools-in-chatgpt) depends on your plan and workspace settings. On web or mobile you can plan with the text downloads at the end of this guide and continue on a computer.
+
+### Claude Code
+
+In Terminal or PowerShell type `cd` followed by a space, drag in `my-pcb` and press Enter. Run `claude` and prefix the prompt with `/kicad-design`.
+
+### First request
 
 ```
-Run kicad-design doctor and generate the bundled LED demo in led-v1. Explain the results and ignored checks. Show me where to find the schematic and 3D views. No uploads or orders.
+Read START.md in this folder and check local Python and KiCad. If kicad-design doctor succeeds, run the small LED demo in led-v1. Explain the findings and ignored rules. Show the schematic and 3D images. No uploads or orders.
 ```
 
 **What should I see?** Open `led-v1/board.kicad_pro` in KiCad to edit the schematic and board. Look for `schematic.pdf`, `top.png`, `bottom.png` and `angle.png`. In `summary.json` expect four nets, zero ERC, DRC, unconnected and parity findings, and false for plan mismatch.
 
 **Troubleshooting** — If skills are missing, restart in the folder with the README and hidden directories. Set `KICAD_CLI` to the absolute executable path if discovery fails. Install any libraries missing from doctor. Each run requires a new folder such as `led-v2` to avoid overwriting existing work. Run one job at a time on the same computer.
+
+### Try a 33-part LED bar
+
+[![Sixteen LED and resistor pairs with a power connector](led-bar.png)](led-bar.png)
+
+```
+Follow START.md and run kicad-design bar in bar-v1. Explain the supply and return paths using both board views and the schematic. No uploads.
+```
+
+This 87 × 21 mm example uses 16 LEDs, 16 resistors and one power connector. Expect 18 nets, 16 through vias and an A3 schematic. Copy the generated `plan.json` to adapt it. Check supply, current and resistor values against actual parts.
 
 ## 03　Describe what you want {#design}
 
@@ -52,7 +69,7 @@ Check the battery voltage range, LED forward voltage and target current, switch 
 Use kicad-design to write our agreed design to my-plan.json. Check actual library pins and drill sizes. Show a dimensioned placement proposal. After I confirm, specify track paths, run build into prototype-v1 and check the results. Identify unsupported requirements.
 ```
 
-The agent plans component locations and routes. The script converts those instructions into files. It supports rectangular two-layer boards, up to 16 simple single-unit parts on the front without rotation and 0.3 mm tracks. No general autorouter, vias, copper pours or complex outlines. [Plan format and limitations](https://github.com/0kam/jlcpcb-skills/blob/main/skills/kicad-design/references/automation.md)
+The agent specifies locations and track paths. The generator scales the schematic grid and paper with part count. It supports rectangular two- and four-layer boards, front-side parts rotated in 90° steps, per-net widths and through vias. Use non-derived single-unit symbols. No general autorouting, backside placement, copper pours or complex outlines. [Plan format and limitations](https://github.com/0kam/jlcpcb-skills/blob/main/skills/kicad-design/references/automation.md)
 
 ### Inspecting or editing in KiCad
 
