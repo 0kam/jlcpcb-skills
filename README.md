@@ -6,10 +6,17 @@ Build a small LED board with KiCad, Claude or ChatGPT. Follow the guide from you
 
 KiCad の導入から、作りたいものの伝え方、設計の確認、製造データの出力、見積もりまでを LED 基板で試せます。普段のチャットだけでも始められます。
 
-- [Skill ZIP / スキル本体](https://0kam.github.io/jlcpcb-skills/jlcpcb-order.zip) — Extract into your project’s `.claude/skills/` or `.agents/skills/`. Try `/jlcpcb-order` in Claude Code or `$jlcpcb-order` in Codex.
-- [Chat attachment / 会話に添付するテキスト版](https://0kam.github.io/jlcpcb-skills/jlcpcb-order.txt) — Attach it and ask “Use jlcpcb-order to check my files for a bare-board quote.” No script or installation required.
+| Stage / 段階 | Skill ZIP | Chat attachment / 添付用 |
+|---|---|---|
+| Design / 設計相談・KiCad 操作 | [kicad-design](https://0kam.github.io/jlcpcb-skills/kicad-design.zip) | [TXT](https://0kam.github.io/jlcpcb-skills/kicad-design.txt) |
+| Review / 検査・寸法・極性 | [kicad-review](https://0kam.github.io/jlcpcb-skills/kicad-review.zip) | [TXT](https://0kam.github.io/jlcpcb-skills/kicad-review.txt) |
+| Order / 製造・発注 | [jlcpcb-order](https://0kam.github.io/jlcpcb-skills/jlcpcb-order.zip) | [TXT](https://0kam.github.io/jlcpcb-skills/jlcpcb-order.txt) |
 
-The skill covers fabrication and assembly orders. Design help comes from your assistant and KiCad. The reference notes are in Japanese and the assistant responds in your language.
+Extract the selected folder into your project’s `.claude/skills/` or `.agents/skills/`. Start with `/kicad-design` in Claude Code or `$kicad-design` in Codex. In chat, attach the corresponding TXT and describe your idea.
+
+まず設計相談から始め、図面ができたら検査、製造データを用意したら発注のスキルを使います。各スキルは単独でも使えます。
+
+## jlcpcb-order
 
 It was distilled from real orders made in 2026 (two prototype projects, seven board designs each) and keeps
 the pitfalls that were actually hit: rotation offsets that were wrong on most boards, remarks that sent an

@@ -1,12 +1,21 @@
 Start with “I want a little light that runs on batteries” and finish with a quote for five boards. You’ll use Claude or ChatGPT and KiCad, a free circuit and board design program. You can start in your usual chat.
 
-<nav><a href="#start">Choose a tool</a><a href="#setup">Install KiCad</a><a href="#design">Design</a><a href="#export">Export</a><a href="#quote">Get a quote</a></nav>
+<nav><a href="#start">Choose a tool</a><a href="#setup">Install KiCad</a><a href="#design">Design</a><a href="#review">Preview & checks</a><a href="#export">Export</a><a href="#quote">Get a quote</a></nav>
 
 ## 01　Give your AI the checklist {#start}
 
-A **skill** is a set of instructions your assistant can consult. Inside the folder, `SKILL.md` points to detailed notes and a parts lookup script. Use regular chat to design the circuit. Bring in `jlcpcb-order` when you’re ready to check manufacturing files and order. The detailed notes are in Japanese. The skill asks the assistant to answer in your language.
+A **skill** is a set of instructions your assistant can consult. The starting point is `SKILL.md`. Begin with design and add the next skill when you reach that stage.
 
-[Download jlcpcb-order.zip](jlcpcb-order.zip){: .download download="jlcpcb-order.zip"}　[Plain text](jlcpcb-order.txt){: download="jlcpcb-order.txt"}　[Inspect the files](https://github.com/0kam/jlcpcb-skills/tree/main/skills/jlcpcb-order)
+**Design, parts and KiCad help**<br>
+[kicad-design.zip](kicad-design.zip){: .download download="kicad-design.zip"}　[Plain text](kicad-design.txt){: download="kicad-design.txt"}　[Source](https://github.com/0kam/jlcpcb-skills/tree/main/skills/kicad-design)
+
+**Checks, dimensions and 3D views**<br>
+[kicad-review.zip](kicad-review.zip){: .download download="kicad-review.zip"}　[Plain text](kicad-review.txt){: download="kicad-review.txt"}　[Source](https://github.com/0kam/jlcpcb-skills/tree/main/skills/kicad-review)
+
+**Manufacturing files, quotes and orders**<br>
+[jlcpcb-order.zip](jlcpcb-order.zip){: .download download="jlcpcb-order.zip"}　[Plain text](jlcpcb-order.txt){: download="jlcpcb-order.txt"}　[Source](https://github.com/0kam/jlcpcb-skills/tree/main/skills/jlcpcb-order)
+
+The installation example uses kicad-design. Substitute the selected skill name in both paths and prompts. Notes include English and Japanese. Responses follow your language.
 
 ### A　Stay in chat
 
@@ -21,19 +30,19 @@ Pick one option. You can skip Git and Python.
 Claude Code and Codex can read files in a project, make edits and run commands with your permission. You’ll need an eligible account. Create the project in the next section first and back it up.
 
 1. Follow the official instructions for [Claude Code](https://code.claude.com/docs/en/quickstart) or [Codex](https://github.com/openai/codex#installing-and-running-codex-cli) to install the CLI, a program you control by typing in a terminal.
-2. Unzip the download. Copy the entire `jlcpcb-order` folder containing `SKILL.md` into the project. Create the parent folders until you have one of these paths. Mac Finder shortcuts are ⌘⇧G to go to a folder and ⌘⇧. to show hidden files.
-    - [Claude Code](https://code.claude.com/docs/en/skills) — `.claude/skills/jlcpcb-order/SKILL.md`
-    - [Codex](https://developers.openai.com/codex/skills/) — `.agents/skills/jlcpcb-order/SKILL.md`
+2. Unzip the download. Copy the entire `kicad-design` folder containing `SKILL.md` into the project. Create the parent folders until you have one of these paths. Mac Finder shortcuts are ⌘⇧G to go to a folder and ⌘⇧. to show hidden files.
+    - [Claude Code](https://code.claude.com/docs/en/skills) — `.claude/skills/kicad-design/SKILL.md`
+    - [Codex](https://developers.openai.com/codex/skills/) — `.agents/skills/kicad-design/SKILL.md`
 3. Open Terminal or Windows PowerShell. Type `cd` with a trailing space, drag in your project folder and press Enter. Run `claude` or `codex` and sign in with your Claude or ChatGPT account. Only trust your own project folder.
-4. Prefix the prompt below with `/jlcpcb-order` in Claude Code or `$jlcpcb-order` in Codex. If it’s missing from suggestions, check for nested duplicate folders and restart the tool.
+4. Prefix the prompt below with `/kicad-design` in Claude Code or `$kicad-design` in Codex. If it’s missing from suggestions, check for nested duplicate folders and restart the tool.
 
 **Try this in either route.**
 
 ```
-Use jlcpcb-order. Which files do I need for a JLCPCB quote for five bare boards? Name the references you used. Don’t send anything externally.
+Use kicad-design to plan a small battery-powered light. I have no soldering iron. What should we decide first? No external actions.
 ```
 
-Expect one ZIP with Gerbers and drill files. You can skip the parts and placement lists. Check the skill indicator or references too, since a correct answer alone can’t confirm loading.
+Look for questions about power and use, and factory assembly as an option. Check the skill indicator or references too.
 
 ## 02　Set up KiCad {#setup}
 
@@ -48,7 +57,17 @@ Already have a checked layout? [Skip to export](#export). In ordinary chat, atta
 Tell the assistant what the board should do, where power comes from, how much space you have and who will solder it. Invite questions about the gaps.
 
 ```
-I’m a beginner. I want one red LED that lights only while I press a button. Use an external holder for two AA cells, two layers and a board up to 30 × 20 mm. I’ll hand-solder through-hole parts. Ask about missing details like battery chemistry and connections first. Then show a circuit, resistor calculation, part numbers, dimensions and pin connections. Don’t change files or order anything yet.
+Use kicad-design. I’m a beginner. I want one red LED that lights only while I press a button. Use an external holder for two AA cells, two layers and a board up to 30 × 20 mm. I’ll hand-solder through-hole parts. Ask about missing details like battery chemistry and connections first. Then show a circuit, resistor calculation, part numbers, dimensions and pin connections. Don’t change files or order anything yet.
+```
+
+### Bare PCB or PCBA?
+
+- **Bare PCB** — Source and solder parts yourself. A good option for practicing with through-hole parts like these if you have the tools.
+- **PCBA** — Consider factory assembly for tiny parts or if you lack tools. Check whether through-hole switches and headers are included.
+- **Mixed** — Have the factory fit tiny parts and solder large connectors yourself. Assign every reference to factory, hand fitting or unpopulated.
+
+```
+I need five completed boards. Ask about tools, experience and budget. Compare hand assembly, PCBA and a mix, including parts, tools, setup and shipping. Flag unknown costs. Choose parts to suit the agreed method.
 ```
 
 Check the battery voltage range, LED forward voltage and target current, switch terminal pairs and battery polarity against the actual parts and their datasheets. Once you’ve agreed on parts, continue.
@@ -62,6 +81,23 @@ Help me make a KiCad schematic and layout with these parts. Start with the schem
 3. **Review**. Enter fabrication limits in Board Setup. Run Inspect → Design Rules Checker (DRC). Resolve unconnected items and errors, and understand each warning. Check orientation and fit in 3D and on a full-size printout. Passing these checks cannot guarantee a working circuit.
 
 Follow the [illustrated KiCad tutorial](https://docs.kicad.org/master/en/getting_started_in_kicad/getting_started_in_kicad.html). If stuck, show the assistant the full error and the affected area.
+
+## Check the size and appearance {#review}
+
+Open View → 3D Viewer in PCB Editor. Look straight down for polarity and from an angle for height and finger access. Select an image to enlarge it.
+
+[![Top view with battery header left, button center, LED right and resistor below](led-top.png)](led-top.png)
+[![Angled view showing LED and header height](led-angle.png)](led-angle.png)
+
+**30 × 20 mm placement study, viewed from above.** The proposed J1 battery header has + above −. D1 has K (cathode) on the left and A (anode) on the right. SW1 is the button and R1 limits current. Verify the actual parts against their pin diagrams.
+
+> This KiCad study has no nets defining the intended connections. DRC reported zero violations and zero unconnected items even though the board is unrouted. Check the actual connections against the schematic. This example cannot be fabricated as a working circuit.
+
+```
+Use kicad-review without changing my design. Check schematic parity, ERC, DRC, unrouted connections and exclusions. Label supply +/−, LED K/A and IC pin 1 on 3D views with evidence. Mark unknowns with ?. Compare outline, holes, height and plug clearance with my requirements. If rendering is unavailable, tell me which screenshots to share.
+```
+
+In chat, attach ERC and DRC reports, schematic, front and back views and enclosure dimensions. Measure in PCB Editor and verify the scale of any full-size print with a ruler.
 
 ## 04　Export manufacturing files {#export}
 

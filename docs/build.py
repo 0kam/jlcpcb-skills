@@ -5,15 +5,20 @@ import markdown
 
 site = Path('_site')
 site.mkdir(exist_ok=True)
-skill = Path('skills/jlcpcb-order')
-files = [skill / 'SKILL.md', *sorted(skill.glob('references/*.md'))]
-with ZipFile(site / 'jlcpcb-order.zip', 'w', ZIP_DEFLATED) as z:
-    for f in files + [skill / 'scripts/jlc_lookup.py']:
-        z.write(f, f.relative_to(skill.parent))
-text = 'Use these notes as a checklist. No scripts bundled. Check stock manually.\n'
-for f in files:
-    text += f'\n## {f.relative_to(skill)}\n\n{f.read_text(encoding="utf8")}\n'
-(site / 'jlcpcb-order.txt').write_text(text, encoding='utf8')
+for name in ('kicad-design', 'kicad-review', 'jlcpcb-order'):
+    skill = Path('skills') / name
+    files = [skill / 'SKILL.md', *sorted(skill.glob('references/*.md'))]
+    scripts = [skill / 'scripts/jlc_lookup.py'] if name == 'jlcpcb-order' else []
+    with ZipFile(site / f'{name}.zip', 'w', ZIP_DEFLATED) as z:
+        for f in files + scripts:
+            z.write(f, f.relative_to(skill.parent))
+    text = 'Use these instructions in the user’s language. No scripts bundled.\n'
+    for f in files:
+        text += f'\n## {f.relative_to(skill)}\n\n{f.read_text(encoding="utf8")}\n'
+    (site / f'{name}.txt').write_text(text, encoding='utf8')
+
+for image in ('led-top.png', 'led-angle.png'):
+    (site / image).write_bytes((Path('docs') / image).read_bytes())
 
 for lang, filename, alternate, label, title, copy, done in [
     ('en', 'index', 'ja', '日本語', 'Your first PCB with KiCad', 'Copy', 'Copied'),

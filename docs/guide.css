@@ -24,3 +24,6 @@ button{float:right;margin:0 0 .6em .7em}
 li{margin:.55em 0}
 ol,ul{padding-left:1.5em}
 @media(max-width:480px){header{font-size:.79em}body{font-size:16px}}
+img{width:100%;height:auto;background:#e7eee6;border-radius:8px}
+p:has(img){display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:600px){p:has(img){grid-template-columns:1fr}}
